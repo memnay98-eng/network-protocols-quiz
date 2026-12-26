@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار بروتوكولات شبكات الحاسوب | SATTAR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;background:#060a13;color:#f1f5f9;line-height:1.7;overflow-x:hidden}
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;max-width:900px;margin:auto;padding:14px 12px 90px}
+.glass{background:rgba(12,19,34,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #94a3b829;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 12px 35px -8px #000b}
+button,.pill{font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;color:#e2e8f0;background:#152036;border:1px solid #33415599;border-radius:12px;padding:7px 12px;text-decoration:none;transition:transform .15s,border-color .15s}
+button:not(:disabled):active{transform:scale(.97)}
+button:hover:not(:disabled),.pill:hover{border-color:#38bdf8}
+.on{background:linear-gradient(120deg,#22d3ee,#818cf8)!important;color:#04101f!important;border-color:transparent!important}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px}.scroll>*{white-space:nowrap;flex:none}
+h1{font-size:1.5rem;font-weight:900;line-height:1.4}
+.grad{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#22d3ee);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.mut{color:#94a3b8;font-size:.86rem}
+.warn{border:2px solid #fbbf24;background:#1c1308;border-radius:18px;padding:14px;margin-bottom:12px;animation:alert 2.4s infinite}
+.warn b{color:#fde68a}
+@keyframes alert{0%,100%{box-shadow:0 0 0 0 #fbbf2470}50%{box-shadow:0 0 24px 5px #fbbf2455}}
+.note{border-color:#0ea5e966;font-size:.88rem}
+.osi{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;direction:ltr;text-align:center;margin-top:8px}
+.osi div{border:1px solid var(--k);background:color-mix(in srgb,var(--k) 14%,#0b1220);border-radius:12px;padding:5px;font-size:.74rem}
+.osi b{display:block;font-size:.82rem}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.views button{padding:13px;font-size:1rem}
+.track{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399,#818cf8);transition:width .35s}
+input[type=search]{width:100%;font:inherit;background:#0b1220;border:1px solid #334155;border-radius:12px;color:#fff;padding:8px 12px}
+.card{--k:#38bdf8;background:linear-gradient(165deg,color-mix(in srgb,var(--k) 15%,#0b1220),#0b1220 70%);border:2px solid color-mix(in srgb,var(--k) 65%,transparent);border-inline-start:7px solid var(--k);border-radius:20px;padding:15px;margin-bottom:18px;box-shadow:0 16px 34px -18px #000;animation:rise .35s both;scroll-margin-top:10px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.card.good{--k:#34d399!important}.card.bad{--k:#fb7185!important}
+.head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.tag{background:var(--k);color:#05101f;border-radius:9px;padding:2px 10px;font-weight:900;font-size:.8rem}
+.en{direction:ltr;text-align:left;font-weight:700;unicode-bidi:isolate}
+.arq{background:#0005;border:1px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;padding:9px 12px;margin:8px 0;font-weight:700}
+.opt{--o:#38bdf8;display:block;width:100%;margin-top:9px;padding:10px 12px;border:2px solid color-mix(in srgb,var(--o) 45%,transparent);background:color-mix(in srgb,var(--o) 9%,#0a1122);text-align:right}
+.opt .en{display:flex;gap:9px;align-items:center;font-size:.98rem}
+.opt .en s{text-decoration:none;background:var(--o);color:#05101f;width:27px;height:27px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:900}
+.opt .ar{display:block;color:#fde9c0;font-size:.85rem;font-weight:500;border-top:1px solid #ffffff1c;margin-top:6px;padding-top:4px}
+.opt:not(:disabled):hover,.opt:not(:disabled):focus-visible{animation:pulse 1.1s infinite;border-color:var(--o)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--o)}100%{box-shadow:0 0 0 9px transparent}}
+.opt:disabled{cursor:default;color:#f1f5f9}
+.opt.sel{--o:#22d3ee;border-color:#67e8f9;background:#0e4a5c}
+.opt.ok{--o:#34d399;border-color:#34d399;background:#064e3b;animation:pop .45s}
+.opt.no{--o:#fb7185;border-color:#fb7185;background:#4c0d1c;animation:shake .4s}
+.opt.dim{opacity:.55}
+@keyframes pop{50%{transform:scale(1.025)}}
+@keyframes shake{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+.hint{background:#020617;border:1px dashed #22d3ee;border-radius:14px;padding:11px;margin-top:9px}
+svg{width:100%;height:auto;display:block;margin:6px 0;font-family:inherit}
+.draw{background:radial-gradient(circle at 50% 0,#1e293b,#070c17);border:1px solid #334155;border-radius:16px;padding:6px;max-width:520px;margin:auto}
+.st{transition:opacity .35s}.st.off{opacity:.08}
+.pt{margin-top:9px;border-inline-start:3px solid var(--k);padding-inline-start:10px}
+.pt .en{font-size:.9rem}
+.hook{margin-top:11px;background:linear-gradient(90deg,#fbbf2422,#f472b622);border:1px solid #fbbf2466;border-radius:14px;padding:10px 12px;font-weight:800}
+.careful{margin-top:9px;background:#3b0a1455;border:1px solid #fb718577;border-radius:12px;padding:8px 11px;font-size:.86rem}
+.center{text-align:center}
+.hide{display:none!important}
+.noar .arq,.noar .opt .ar{display:none}
+#up{display:none;position:fixed;bottom:14px;left:14px;z-index:3;border-radius:50%;width:46px;height:46px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === SATTAR PRO ENHANCEMENTS === */
+.warn {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #f59e0b;
+  background: linear-gradient(135deg, #271307 0%, #331318 55%, #1c1308 100%);
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45), 0 14px 36px -10px rgba(0, 0, 0, 0.85);
+}
+.warn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(251,191,36,0.04) 14px, rgba(251,191,36,0.04) 28px);
+  pointer-events: none;
+}
+.warn-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.warn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f59e0b;
+  color: #1c0f02;
+  font-weight: 900;
+  font-size: 0.82rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  animation: badgeBob 2.2s ease-in-out infinite;
+}
+@keyframes badgeBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.03); }
+}
+.warn-list {
+  margin: 6px 0 10px;
+  padding-inline-start: 18px;
+  font-size: 0.88rem;
+  color: #fef3c7;
+  line-height: 1.75;
+}
+.warn-list li { margin-bottom: 4px; }
+.warn-list b { color: #fde047; }
+.note-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.note-card {
+  background: rgba(12, 19, 34, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.note-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.75);
+}
+.note-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 1.15rem;
+}
+.note-card h4 {
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+  color: #f8fafc;
+}
+.note-card p {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin: 0;
+}
+.chip-icon {
+  display: inline-block;
+  margin-inline-end: 4px;
+}
+.q-svg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.76rem;
+  color: #e2e8f0;
+  font-weight: 700;
+}
+.fx-float {
+  display: inline-block;
+  animation: fxFloat 2.8s ease-in-out infinite;
+}
+@keyframes fxFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.sound-pill {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+.confetti-piece {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  z-index: 999;
+  pointer-events: none;
+  animation: confettiFall 1.1s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(540deg) scale(0.4); }
+}
+.shortcuts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+.kbd {
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-family: monospace;
+  color: #e2e8f0;
+  font-size: 0.72rem;
+}
+.topic-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(34,211,238,0.12), rgba(129,140,248,0.12));
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+
+/* === SATTAR v3: Visual Legend, Packet Speed, Interactive SVG Tooltips & Zoom === */
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+.legend-item:hover, .legend-item.active {
+  transform: translateY(-1px);
+  border-color: #38bdf8;
+  background: rgba(34, 211, 238, 0.16);
+}
+.legend-tip {
+  background: rgba(12, 19, 34, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+  color: #e0f2fe;
+}
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.draw-tools button {
+  font-size: 0.78rem;
+  padding: 5px 10px;
+}
+.svg-inspector {
+  margin-top: 8px;
+  background: rgba(2, 6, 23, 0.92);
+  border: 1px dashed rgba(56, 189, 248, 0.65);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  color: #bae6fd;
+  text-align: center;
+}
+.draw svg rect, .draw svg circle, .draw svg ellipse, .draw svg polygon {
+  cursor: pointer;
+}
+.zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(2, 6, 17, 0.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.zoom-box {
+  width: min(920px, 96vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: #0b1220;
+  border: 2px solid #38bdf8;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+.zoom-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.opt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+</style>
+</head>
+<body>
+<canvas id="net"></canvas>
+<div class="wrap">
+<header class="glass">
+ <div class="row" style="justify-content:space-between">
+  <span class="pill">إعداد ستار | SATTAR <bdi>@yls_93</bdi></span>
+  <span class="row"><button data-copy="@yls_93">نسخ المعرف | Copy Handle</button><a class="pill" href="https://t.me/yls_93" target="_blank" rel="noopener">✈️ تيليجرام</a></span>
+ </div>
+ <h1 style="margin-top:10px"><span class="grad">اختبار بروتوكولات شبكات الحاسوب</span></h1>
+ <div class="en" style="color:#22d3ee">Computer Networks Protocols</div>
+ <div class="mut">مادة الأستاذ: م.م. علي أديب · 7 فصول · 130 سؤال · شرح مصوّر</div>
+ <div class="row" style="margin-top:10px"><button id="trBtn">🌐 الترجمة: مفعّلة</button><button id="bgBtn">⏸ إيقاف الخلفية</button><button id="sndBtn" class="sound-pill">🔊 الصوت: مفعّل</button><span id="streakPill" class="pill" style="background:#1c1917;border-color:#fbbf2466;color:#fde68a">🔥 السلسلة: 0</span></div>
+</header>
+<div class="warn" role="alert">
+  <div class="warn-head">
+    <span class="warn-badge"><span class="fx-float">🚨</span> تنويه مهم جداً للطلبة</span>
+    <span class="mut" style="color:#fde68a">يرجى القراءة قبل البدء</span>
+  </div>
+  <div id="wt">
+    <ul class="warn-list">
+      <li><b>منصة تدريبية غير رسمية:</b> هذه المنصة اجتهاد طلابي للمراجعة فقط، وليست صادرة عن أستاذ المادة، و<b>الملزمة الشاملة المحدّثة (أ. علي أديب)</b> هي المصدر الوحيد المعتمد للامتحان النهائي للدوامين الصباحي والمسائي.</li>
+      <li><b>تحقق من أي سؤال مشكوك فيه:</b> إذا لاحظت اختلافاً في صياغة أو ترجمة أو إجابة، ارجع دائماً للملزمة الأصلية واعتمد ما ورد فيها.</li>
+      <li><b>لا تحفظ الحروف (A, B, C, D) بصمّ:</b> في الامتحان قد يتغير ترتيب الخيارات؛ افهم الفكرة من قسم <b>«📚 افهم بالرسم»</b> ومن <b>شفرة الحل 💡</b>.</li>
+    </ul>
+  </div>
+  <div class="row">
+    <button id="cw" style="background:#f59e0b;color:#1c0f02;border-color:#fde047">📋 نسخ التنبيه</button>
+    <button id="quickStudyBtn" style="border-color:#34d39966">🧭 ابدأ بالفهم بالرسم</button>
+  </div>
+</div>
+
+<div class="note-pro">
+  <div class="note-card" style="border-color:rgba(52,211,153,0.45)">
+    <div class="note-icon" style="background:rgba(16,185,129,0.18);color:#34d399">📴</div>
+    <div>
+      <h4>تعمل بدون إنترنت (Offline)</h4>
+      <p>بعد حفظ الملف على موبايلك أو حاسبتك وفتحه في المتصفح، تبقى كل الأسئلة والرسومات والتصحيح والتقدم المحفوظ شغالة بدون نت.</p>
+    </div>
+  </div>
+  <div class="note-card" style="border-color:rgba(129,140,248,0.45)">
+    <div class="note-icon" style="background:rgba(99,102,241,0.18);color:#a5b4fc">🎯</div>
+    <div>
+      <h4>طريقة المذاكرة الأسرع</h4>
+      <p>ابدأ بقسم <b>افهم بالرسم</b> ← اضغط <b>خطوة بخطوة ▶</b> ← ثم اضغط <b>اختبرني بيها</b> لتثبيت المعلومة فوراً بدماغك.</p>
+    </div>
+  </div>
+  <div class="note-card" style="border-color:rgba(251,191,36,0.45)">
+    <div class="note-icon" style="background:rgba(245,158,11,0.18);color:#fcd34d">⌨️</div>
+    <div>
+      <h4>اختصارات لوحة المفاتيح</h4>
+      <p>في قسم الاختبار يمكنك استخدام المفاتيح <span class="kbd">A</span> <span class="kbd">B</span> <span class="kbd">C</span> <span class="kbd">D</span> للإجابة السريعة على السؤال الظاهر.</p>
+    </div>
+  </div>
+</div>
+<div class="glass" style="padding:12px 14px">
+  <div class="mut" style="margin-bottom:7px;font-weight:700;color:#cbd5e1">🧭 مفتاح الرموز التوضيحية التفاعلي (اضغط على أي رمز لمعرفة دلالته البصرية):</div>
+  <div class="legend-bar" id="legendBar">
+    <button class="legend-item" data-leg="lock">🔒 تشفير / أمان</button>
+    <button class="legend-item" data-leg="unlock">🔓 نص مكشوف</button>
+    <button class="legend-item" data-leg="speed">⚡ سرعة / فورية</button>
+    <button class="legend-item" data-leg="goal">🎯 وجهة / مطابقة</button>
+    <button class="legend-item" data-leg="alert">🚨 تنبيه / تعارض</button>
+    <button class="legend-item" data-leg="hook">🧠 شفرة حفظ</button>
+    <button class="legend-item" data-leg="net">📡 بث / مسار</button>
+  </div>
+  <div class="legend-tip hide" id="legendTip"></div>
+</div>
+
+<div class="views"><button data-view="study">📚 افهم بالرسم</button><button data-view="quiz">📝 اختبر نفسك</button></div>
+<div class="scroll" id="chips"></div>
+
+<section id="quizBar">
+ <div class="glass">
+  <div class="row"><button data-mode="practice">⚡ تدريب فوري</button><button data-mode="exam">🎓 اختبار نهائي</button></div>
+  <div class="row" style="margin:8px 0"><button id="shuf">🔀 خلط</button><button id="wrongBtn"></button><button id="savedBtn"></button><button id="reset">↺ إعادة</button><button id="show">📊 النتيجة</button></div>
+  <input type="search" id="search" placeholder="ابحث بالعربي أو الإنجليزي (OSPF, البريد...)">
+  <div id="stat" style="margin-top:8px;font-weight:700;font-size:.88rem"></div>
+  <div class="track"><i id="fill"></i></div>
+ </div>
+ <div class="glass hide" id="result"></div>
+</section>
+<div class="glass hide" id="resume"></div>
+<main id="main"></main>
+<footer class="glass center">اختبار بروتوكولات شبكات الحاسوب — م.م. علي أديب<br><b>إعداد ستار | SATTAR</b> <bdi>@yls_93</bdi><br><button data-copy="@yls_93">نسخ المعرف | Copy Handle</button> <a class="pill" href="https://t.me/yls_93" target="_blank" rel="noopener">t.me/yls_93</a></footer>
+</div>
+<button id="up" aria-label="أعلى">↑</button>
+<script>
+/* ---------- SVG helpers (viewBox width 360) ---------- */
+const C={b:"#38bdf8",g:"#34d399",y:"#fbbf24",p:"#c084fc",r:"#fb7185",s:"#94a3b8"};
+const svg=(h,body)=>`<svg viewBox="0 0 360 ${h}" direction="ltr" role="img">${body}</svg>`;
+const rtl=t=>/^[^A-Za-z]*[\u0600-\u06FF]/.test(t)?"rtl":"ltr";
+const tx=(x,y,t,s=12,c="#e8eefc",w=600)=>`<text direction="${rtl(t)}" x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}" fill="${c}">${t}</text>`;
+const box=(x,y,w,h,t,sub,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}22" stroke="${c}" stroke-width="1.6"/>`+tx(x+w/2,y+h/2+(sub?-2:4),t,12.5)+(sub?tx(x+w/2,y+h/2+13,sub,10.5,c):"");
+const line=(x1,y1,x2,y2,c="#475569",w=2,d="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:""}/>`;
+const dot=(x1,y1,x2,y2,c,dur=1.8,delay=0)=>`<circle r="4.5" fill="${c}" opacity="0"><animateMotion path="M${x1} ${y1}L${x2} ${y2}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/><set attributeName="opacity" to="1" begin="${delay}s"/></circle>`;
+const arrow=(x1,y1,x2,y2,c,w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=d=>`${x2-10*Math.cos(a+d)},${y2-10*Math.sin(a+d)}`;return line(x1,y1,x2,y2,c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+const node=(x,y,t,c,r=19)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0b1220" stroke="${c}" stroke-width="2.5"/>`+tx(x,y+4,t,t.length>3?9.5:12);
+/* two parties exchanging messages: steps = [direction(1 = left to right), english, arabic] */
+function seq(L,R,steps){
+ const H=64+steps.length*48;
+ let s=box(4,4,104,34,L,"",C.b)+box(252,4,104,34,R,"",C.g)+line(56,38,56,H,"#334155",2,"4 4")+line(304,38,304,H,"#334155",2,"4 4");
+ steps.forEach(([d,en,ar],i)=>{const y=80+i*48,a=d>0?58:302,b=d>0?302:58,c=[C.y,C.p,C.b,C.g,C.r][i%5];
+  s+=`<g class="st">`+arrow(a,y,b,y,c)+dot(a,y,b,y,c,1.8,i*.45)+tx(180,y-18,`${i+1}. ${en}`,12)+tx(180,y-5,ar,10.5,c)+`</g>`});
+ return svg(H,s);
+}
+/* stacked layers: [big, small, color] */
+const stack=rows=>svg(rows.length*40+4,rows.map(([t,sub,c],i)=>`<g class="st">`+box(20,4+i*40,320,34,t,sub,c)+`</g>`).join(""));
+/* two columns side by side */
+function vs(A,a,B,b,ca=C.r,cb=C.g){
+ const n=Math.max(a.length,b.length);let s=box(4,4,170,34,A,"",ca)+box(186,4,170,34,B,"",cb);
+ for(let i=0;i<n;i++){const y=46+i*36;s+=`<g class="st">`+(a[i]?box(4,y,170,30,a[i],"",ca):"")+(b[i]?box(186,y,170,30,b[i],"",cb):"")+`</g>`}
+ return svg(48+n*36,s);
+}
+/* top-to-bottom chain: [title, sub] */
+function chain(items){
+ let s="";items.forEach(([t,sub],i)=>{const y=4+i*58,c=[C.b,C.p,C.y,C.g,C.r][i%5];
+  s+=`<g class="st">`+box(50,y,260,40,`${i+1}. ${t}`,sub,c)+(i<items.length-1?arrow(180,y+40,180,y+58,c):"")+`</g>`});
+ return svg(items.length*58-10,s);
+}
+/* graph: nodes {id:[x,y,label,color]}, edges [a,b,cost,highlight], flows [a,b,delay,color] */
+function net(h,N,E,F=[],extra=""){
+ let s=extra;
+ E.forEach(([a,b,cost,hl])=>{const p=N[a],q=N[b];s+=line(p[0],p[1],q[0],q[1],hl?C.g:"#475569",hl?4:2);
+  if(cost){const x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;s+=`<rect x="${x-12}" y="${y-10}" width="24" height="19" rx="5" fill="#0b1220"/>`+tx(x,y+4,cost,13,C.y,800)}});
+ F.forEach(([a,b,d,c])=>s+=dot(N[a][0],N[a][1],N[b][0],N[b][1],c||C.y,1.8,d||0));
+ Object.values(N).forEach(([x,y,t,c])=>s+=node(x,y,t,c));
+ return svg(h,s);
+}
+/* ---------- drawings with a custom shape ---------- */
+const dFlood=net(210,{S:[40,105,"A",C.y],B:[140,45,"B",C.b],C:[140,165,"C",C.b],E:[245,45,"E",C.b],D:[320,140,"D",C.g]},[["S","B"],["S","C"],["B","D"],["C","D"],["C","E"]],[["S","B",0],["S","C",0],["B","D",1.8],["C","D",1.8,C.r],["C","E",1.8]],tx(180,205,"D هو الهدف · النقطة الحمراء = نسخة مكررة",11,C.s));
+const dDij=net(215,{A:[40,105,"A",C.y],B:[180,40,"B",C.b],C:[180,170,"C",C.g],D:[320,105,"D",C.g]},[["A","B","10"],["A","C","5",1],["B","D","2"],["C","D","3",1]],[["A","C",0],["C","D",1.8]],tx(180,210,"A → C → D = 5 + 3 = 8 ✅   أما عبر B = 12 ❌",12,C.g));
+const dBF=net(215,{X:[50,60,"X",C.y],Y:[180,165,"Y",C.g],Z:[310,60,"Z",C.b]},[["X","Z","5"],["X","Y","1",1],["Y","Z","2",1]],[["X","Y",0],["Y","Z",1.8]],tx(180,28,"المباشر = 5",12,C.r)+tx(180,208,"عبر Y = 1 + 2 = 3 ✅",13,C.g));
+const dDV=net(170,{A:[45,80,"R1",C.b],B:[135,80,"R2",C.b],C:[225,80,"R3",C.b],D:[315,80,"R4",C.b]},[["A","B"],["B","C"],["C","D"]],[["A","B",0],["B","A",0,C.g],["B","C",.6],["C","B",.6,C.g],["C","D",1.2],["D","C",1.2,C.g]],tx(180,30,"كل موجّه يحچي ويه جاره فقط 🗣️",13)+tx(180,140,"Distance Vector = الإشاعة تنتقل من جار لجار",11,C.s));
+const dLS=net(220,{A:[180,35,"R1",C.g],B:[60,100,"R2",C.b],C:[300,100,"R3",C.b],D:[105,185,"R4",C.b],E:[255,185,"R5",C.b]},[["A","B"],["A","C"],["B","D"],["C","E"],["D","E"],["A","D"]],[["A","B",0,C.g],["A","C",0,C.g],["A","D",0,C.g],["B","D",1.8,C.g],["C","E",1.8,C.g]],tx(180,214,"LSA ينتشر للكل → كلهم عدهم نفس الخارطة",11,C.s));
+const dHier=svg(200,`<ellipse cx="85" cy="100" rx="80" ry="80" fill="#38bdf815" stroke="${C.b}" stroke-dasharray="6 4"/><ellipse cx="275" cy="100" rx="80" ry="80" fill="#c084fc15" stroke="${C.p}" stroke-dasharray="6 4"/>`+line(125,100,235,100,C.y,4)+line(125,100,60,60)+line(125,100,60,145)+line(235,100,300,60)+line(235,100,300,145)+dot(125,100,235,100,C.y)+node(60,60,"r",C.b,15)+node(60,145,"r",C.b,15)+node(125,100,"BR",C.y)+node(235,100,"BR",C.y)+node(300,60,"r",C.p,15)+node(300,145,"r",C.p,15)+tx(85,195,"AS 1 · داخلها IGP",12,C.b)+tx(275,195,"AS 2 · داخلها IGP",12,C.p)+tx(180,88,"EGP",13,C.y,800));
+const dOSPF=svg(230,`<circle cx="180" cy="115" r="55" fill="#34d39925" stroke="${C.g}" stroke-width="2.5"/>`+tx(180,112,"Area 0",16)+tx(180,132,"Backbone",11,C.g)+[[55,50,"Area 1",C.b],[305,50,"Area 2",C.p],[180,200,"",""]].slice(0,2).map(([x,y,t,c])=>`<circle cx="${x}" cy="${y}" r="42" fill="${c}22" stroke="${c}"/>`+tx(x,y+4,t,13)+arrow(x<180?x+38:x-38,y+20,x<180?133:227,88,c)).join("")+`<circle cx="55" cy="180" r="42" fill="${C.y}22" stroke="${C.y}"/>`+tx(55,184,"Area 3",13)+arrow(93,165,130,140,C.y)+`<circle cx="305" cy="180" r="42" fill="${C.r}22" stroke="${C.r}"/>`+tx(305,184,"Area 4",13)+arrow(267,165,230,140,C.r)+tx(180,224,"كل المناطق لازم تتصل بالمنطقة 0",11,C.s));
+const dRIP=svg(150,[0,1,2,3].map(i=>(i<3?line(45+i*90,60,135+i*90,60)+tx(90+i*90,48,"+1 hop",11,C.y):"")).join("")+dot(45,60,315,60,C.y,3)+[0,1,2,3].map(i=>node(45+i*90,60,"R"+(i+1),C.b)).join("")+box(10,100,165,38,"15 hops ✅","أقصى مسافة",C.g)+box(185,100,165,38,"16 hops ❌","unreachable",C.r));
+const dBGP=svg(180,`<rect x="6" y="20" width="135" height="120" rx="20" fill="#38bdf815" stroke="${C.b}"/><rect x="219" y="20" width="135" height="120" rx="20" fill="#c084fc15" stroke="${C.p}"/>`+tx(73,45,"AS 100",14,C.b)+tx(287,45,"AS 200",14,C.p)+line(100,95,260,95,C.y,4)+dot(100,95,260,95,C.y)+dot(260,95,100,95,C.g)+node(90,95,"BGP",C.b,24)+node(270,95,"BGP",C.p,24)+tx(180,82,"TCP 179",14,C.y,800)+tx(180,168,"AS-path = قائمة الأنظمة اللي لازم تعبرها",11,C.s));
+const dCast=(()=>{let s="";[["Unicast","واحد ← واحد",[0],C.b],["Broadcast","واحد ← الكل",[0,1,2,3],C.r],["Multicast","واحد ← المشتركين",[1,3],C.g],["Anycast","واحد ← الأقرب",[0],C.y]].forEach(([t,a,to,c],k)=>{const ox=(k%2)*180,oy=(k>>1)*150;s+=`<g class="st"><rect x="${ox+4}" y="${oy+4}" width="172" height="142" rx="12" fill="${c}0d" stroke="${c}55"/>`+tx(ox+90,oy+22,t,13,c,800);
+ for(let i=0;i<4;i++){const x=ox+28+i*41,y=oy+108,on=to.includes(i);s+=line(ox+90,oy+52,x,y,on?c:"#334155",on?2.5:1)+(on?dot(ox+90,oy+52,x,y,c,1.6):"")+`<circle cx="${x}" cy="${y}" r="11" fill="${on?c:"#1e293b"}" stroke="#64748b"/>`}
+ s+=`<circle cx="${ox+90}" cy="${oy+52}" r="13" fill="#fff"/>`+tx(ox+90,oy+137,a,11)+`</g>`});return svg(300,s)})();
+const dSTP=net(200,{A:[180,35,"SW1",C.g],B:[75,150,"SW2",C.b],C:[285,150,"SW3",C.b]},[["A","B","",1],["A","C","",1]],[["A","B",0],["A","C",0]],line(75,150,285,150,C.r,2,"7 6")+tx(180,155,"✖",22,C.r)+tx(180,188,"STP يسد المسار الزايد فتنكسر الحلقة",11,C.s));
+const dTree=net(220,{S:[180,30,"S",C.y],R:[180,95,"R",C.b],A:[75,150,"R",C.b],B:[285,150,"R",C.b],a:[35,200,"👤",C.g],b:[115,200,"👤",C.g],c:[245,200,"👤",C.g],d:[325,200,"✖",C.s]},[["S","R"],["R","A"],["R","B"],["A","a"],["A","b"],["B","c"],["B","d"]],[["S","R",0],["R","A",1.8],["R","B",1.8],["A","a",3.6],["A","b",3.6],["B","c",3.6]],tx(70,60,"نسخة وحدة",12,C.y)+tx(290,95,"تنسخ عند التفرع",11,C.g));
+const dWin=(()=>{let s=tx(180,18,"النافذة = 4 · كل ACK يزحلقها خطوة",12);for(let i=0;i<9;i++)s+=box(5+i*39,34,35,36,String(i+1),"",i<2?C.g:i<6?C.y:C.s);
+ s+=`<rect x="81" y="29" width="158" height="46" rx="10" fill="none" stroke="#fff" stroke-width="2.5"><animate attributeName="x" values="81;81;120;120;159;159;81" dur="6s" repeatCount="indefinite"/></rect>`;
+ return svg(125,s+tx(60,100,"🟩 وصل وتأكد",11,C.g)+tx(180,100,"🟨 داخل النافذة",11,C.y)+tx(300,100,"⬜ ينتظر دوره",11,C.s)+tx(180,120,"Window = 0 ← المرسل يوقف ✋",11,C.r))})();
+const dCong=(()=>{const P=v=>v.map((y,i)=>`${40+i*28},${190-y*9}`).join(" "),pl=(v,c,d)=>`<polyline points="${P(v)}" fill="none" stroke="${c}" stroke-width="3" ${d}/>`;
+ return svg(230,line(40,10,40,190,"#64748b")+line(40,190,350,190,"#64748b")+line(40,118,350,118,"#64748b",1,"4 4")+tx(330,113,"threshold",10,C.s)+pl([1,2,4,8,9,10,11,12,6,7,8,9],C.g,"")+pl([1,2,4,8,9,10,11,12,1,2,4,6],C.r,'stroke-dasharray="6 4"')+tx(265,70,"الضياع 💥",11,C.y)+tx(115,30,"━ Reno: ينزل للنص",12,C.g)+tx(125,48,"┅ Tahoe: يرجع إلى 1",12,C.r)+tx(195,208,"الزمن (RTT) ←",11,C.s)+tx(195,224,"بالبداية يتضاعف، وبعدين يزيد +1",11,C.s))})();
+const dFTP=svg(150,box(4,30,95,80,"Client 💻","",C.b)+box(261,30,95,80,"FTP Server","",C.g)+arrow(99,52,261,52,C.y,3)+dot(99,52,261,52,C.y)+tx(180,42,"Control · الأوامر",12,C.y)+arrow(99,92,261,92,C.p,6)+dot(261,92,99,92,"#fff")+dot(99,92,261,92,"#fff",1.8,.9)+tx(180,115,"Data · الملفات 📁",12,C.p)+tx(180,142,"قناتين: وحدة تحچي ووحدة تشيل",11,C.s));
+const dMail=svg(215,box(4,20,100,40,"المرسل 📱","",C.b)+box(130,20,100,40,"Server A","",C.p)+box(256,20,100,40,"Server B","",C.g)+arrow(104,40,130,40,C.y,3)+arrow(230,40,256,40,C.y,3)+dot(54,40,306,40,C.y,2.4)+tx(180,80,"إرسال SMTP: 25 / 587 / 465",12,C.y)+box(256,140,100,40,"المستلم 💻","",C.b)+arrow(306,60,306,140,C.g,3)+dot(306,60,306,140,C.g)+box(4,100,215,44,"POP3 · 110 / 995","ينزّل ويمسح من السيرفر غالباً",C.r)+box(4,154,215,44,"IMAP · 143 / 993","يبقى بالسيرفر ويتزامن",C.g));
+const dTunnel=(t,c,mid,sub)=>svg(130,box(4,25,80,60,"A 💻","",C.b)+box(276,25,80,60,"B 🖥️","",C.g)+`<rect x="84" y="38" width="192" height="34" rx="17" fill="${c}22" stroke="${c}" stroke-width="2"/>`+dot(90,55,270,55,c)+tx(180,59,mid,12)+tx(180,28,t,13,c,800)+tx(180,115,sub,11,C.s));
+const dPing=seq("حاسبتك","السيرفر",[[1,"Echo Request","هل أنت موجود؟"],[-1,"Echo Reply","إي موجود"],[-1,"Destination Unreachable","أو: ما گدرت أوصل (خطأ)"]]);
+const dIP=svg(175,tx(180,18,"IPv4 = 32 bit",13,C.r,800)+[0,1,2,3].map(i=>box(20+i*82,28,74,30,["192","168","1","1"][i],"",C.r)).join("")+tx(180,88,"IPv6 = 128 bit",13,C.g,800)+[...Array(8)].map((_,i)=>box(4+i*44.5,98,40,30,["2001","0db8","0000","0000","0000","ff00","0042","8329"][i],"",C.g)).join("")+tx(180,155,"أطول 4 مرات = عناوين تقريباً ما تخلص",12,C.s));
+
+/* ---------- lessons: [chapter, number, title, drawing, [[en, ar]...], memory hook, related question numbers] ---------- */
+const LESSONS=[
+[1,"1.1","البروتوكولات والطبقات",chain([["Protocol = قواعد","لغة مشتركة بين الأجهزة"],["Layering = تقسيم","الشغلة الكبيرة تصير قطع صغيرة"],["الفائدة","تعقيد أقل وتطوير أسرع"]]),[["A protocol is a set of communication rules","البروتوكول مجموعة قواعد للتواصل"],["A change in one layer does not affect the others","تغيير طبقة ما يأثر على الباقي"]],"البروتوكول مثل قواعد المرور: الكل يلتزم فالكل يوصل.","1.1 1.2"],
+[1,"1.2","نموذج OSI (سبع طبقات)",stack([["7 Application","التطبيقات: البريد والملفات",C.b],["6 Presentation","العرض: الصيغة والتشفير",C.g],["5 Session","الجلسة: تفتح وتنظم وتسد",C.p],["4 Transport","النقل: من طرف لطرف · Segment",C.y],["3 Network","الشبكة: نقل الرزم بين الشبكات",C.r],["2 Data Link","ربط البيانات: من عقدة لعقدة",C.b],["1 Physical","الفيزيائية: بتات وكيبلات",C.s]]),[["Sender: data goes down. Receiver: data goes up","المرسل ينزل ↓ والمستقبل يصعد ↑"]],"من 7 إلى 1: All People Seem To Need Data Processing","1.3 1.4 1.5 1.6 1.7 1.8 1.9 1.10 1.11 1.12 1.13 1.14"],
+[1,"1.3","نموذج TCP/IP (أربع طبقات)",stack([["Application = OSI 7+6+5","HTTP · FTP · SMTP · DNS",C.b],["Transport = OSI 4","TCP · UDP",C.y],["Internet = OSI 3","IP والتوجيه",C.r],["Network Access = OSI 2+1","الإرسال على الوصلة المحلية",C.s]]),[["Session and Presentation are inside Application","الجلسة والعرض مدموجتين بالتطبيقات"]],"ثلاث طبقات من فوك اندمجت بوحدة، واثنين من جوه بوحدة.","1.15 1.16 1.17 1.18"],
+[1,"1.4","الفرق بين TCP/IP و OSI",vs("TCP/IP",["4 طبقات","أفقي Horizontal","دمج الجلسة والعرض","Network: connectionless"],"OSI",["7 طبقات","عمودي Vertical","منفصلة","النوعين"],C.b,C.p),[["OSI is used only as a reference model","OSI نموذج مرجعي فقط"]],"OSI نظري ومفصّل، TCP/IP عملي ومختصر.","",'جدول الملزمة يگول طبقة النقل في TCP/IP ما تضمن التوصيل. عملياً TCP يضمنه، فانتبه لصيغة السؤال.'],
+[2,"2.1","HTTP",seq("المتصفح","Web Server",[[1,"Request: GET","انطيني الصفحة"],[-1,"Response: 200 OK","تفضل، هاي الصفحة"],[1,"Request: GET image","طلب جديد ما يتذكر اللي قبله"],[-1,"404 Not Found","ما لگيتها"]]),[["Client-server, stateless","عميل وخادم، وكل طلب مستقل"]],"HTTP ذاكرته صفر: كل طلب كأنه أول مرة.","2.1 2.2 2.3 2.4"],
+[2,"2.2","HTTPS",vs("HTTP 🔓",["http://","نص مكشوف","أسرع"],"HTTPS 🔒",["https://","مشفّر SSL/TLS","أبطأ"])+dTunnel("TLS tunnel",C.g,"🔒 x7#Qz9!","Public Key يقفل · Private Key بالسيرفر يفتح"),[["The certificate verifies the server identity","الشهادة تثبت هوية السيرفر"],["Public key encrypts, private key decrypts","العام يشفّر والخاص يفك"]],"المفتاح العام قفل للكل، والخاص مفتاح بجيب السيرفر.","2.5 2.6 2.7 2.8 2.9",'جدول الملزمة كاتب طبقة HTTPS هي Transport، والمعروف أنه بطبقة التطبيقات.'],
+[2,"2.3","FTP",dFTP,[["Control channel: commands. Data channel: files","التحكم للأوامر والبيانات للملفات"]],"FTP عنده خطين: خط سوالف وخط حمل.","2.10 2.11 2.12 2.13"],
+[2,"2.4","بروتوكولات البريد",dMail,[["SMTP sends; POP3 and IMAP retrieve","SMTP يرسل، و POP3 و IMAP يجيبون"]],"S = Send · POP = أخذه وراح · IMAP = متزامن. الأرقام: 25 ، 110 ، 143.","2.14 2.15 2.16 2.17 2.18 2.19 2.20 2.21"],
+[2,"2.5","DHCP",seq("جهاز جديد","DHCP Server",[[1,"Discover","أريد عنوان IP!"],[-1,"Offer","هذا عنوان فارغ"],[1,"Request","إي أريده"],[-1,"Acknowledge","تم، صار إلك"]]),[["It assigns IP addresses automatically","يوزع عناوين IP تلقائياً"]],"احفظها DORA: Discover → Offer → Request → Acknowledge","2.22 2.23 2.24 2.25 2.26"],
+[2,"2.6","DNS",chain([["Cache","أول شي يشوف ذاكرته"],["DNS Server","مال الـ ISP أو 8.8.8.8"],["Root Server","دليل \u2066.com\u2069 و \u2066.org\u2069"],["TLD Server",".com"],["Authoritative","عنده الـ IP الأكيد ✅"]]),[["DNS translates names into IP addresses","يحوّل الاسم إلى عنوان IP"]],"دليل تلفونات الإنترنت: الترتيب Cache ثم Root ثم TLD ثم Authoritative.","2.27 2.28 2.29 2.30 2.31"],
+[2,"2.7","SNMP",seq("Manager","Agent + MIB",[[1,"Get Request","شگد استهلاك المعالج؟"],[-1,"Response","هذا الرقم"],[1,"Set Request","غيّر هذا الإعداد"],[-1,"Trap 🚨","صارت مشكلة!"]]),[["MIB defines what data can be collected","MIB قاموس المعلومات اللي تنجمع"]],"Get اسأل · Set غيّر · Trap إنذار.","2.32 2.33 2.34 2.35 2.36 2.37"],
+[2,"2.8","SSH",seq("المستخدم","الخادم",[[1,"Authentication","كلمة سر أو زوج مفاتيح"],[-1,"Encrypted connection","انفتح نفق مشفّر"],[1,"Commands 🔒","أوامر محد يقراها"]]),[["Secure remote access; SCP and SFTP","وصول آمن ونقل ملفات عبر SCP و SFTP"]],"SSH = Secure Shell، تتحكم من بعيد داخل نفق مقفول.","2.38 2.39"],
+[2,"2.9","Telnet",dTunnel("Telnet 🔓",C.r,"user: ali pass: 1234","أي متنصت بالنص يقرا كل شي 👀"),[["No encryption: plain text","بدون تشفير، كله نص صريح"]],"Telnet يصيح بكلمة السر، و SSH يهمسها.","2.40"],
+[3,"3.1","التحكم بالازدحام",dCong,[["Slow Start, Congestion Avoidance, Fast Retransmit, Fast Recovery","البدء البطيء ثم تجنب الازدحام ثم الإعادة والتعافي السريع"],["Vegas uses delay; Cubic uses a cubic function","Vegas بالتأخير، Cubic بدالة تكعيبية"]],"Tahoe يوگع للصفر، Reno يوگع للنص. Vegas يحس قبل لا يصير.","3.1 3.2 3.3 3.4 3.5 3.6 3.7 3.8"],
+[3,"3.2","النافذة المنزلقة والتحكم بالتدفق",dWin,[["Flow control protects the receiver","التحكم بالتدفق يحمي المستقبل"],["Congestion control protects the network","التحكم بالازدحام يحمي الشبكة"]],"Flow = المستلم · Congestion = الشارع كله.","3.9 3.10 3.11 3.12 3.13"],
+[3,"3.3","UDP مقابل TCP",vs("UDP 🏎️",["بدون اتصال","غير موثوق","سريع","ألعاب · بث · DNS"],"TCP 📮",["باتصال","موثوق ومرتب","أبطأ","ويب · ملفات · بريد"],C.y,C.b),[["UDP: connectionless. TCP: connection-oriented","UDP يذب ويمشي، TCP يتأكد"]],"UDP يهمه السرعة، TCP يهمه ما تضيع ولا قطعة.","3.14 3.15 3.16 3.17"],
+[3,"3.3","المصافحة الثلاثية",seq("Client","Server",[[1,"SYN","هلو، أريد أتصل"],[-1,"SYN-ACK","هلو، أسمعك وموافق"],[1,"ACK","تمام، نبدي"]]),[["SYN → SYN-ACK → ACK","ثلاث رسائل ثم ينفتح الاتصال"]],"مثل المكالمة: ألو؟ — ألو أسمعك — زين.","3.19 3.20"],
+[3,"3.3","RPC",seq("Client","Server",[[1,"Marshal + call","يغلف المعاملات ويدزها"],[1,"Unmarshal + execute","يفك الغلاف وينفذ"],[-1,"Result","ترجع النتيجة"]]),[["Run a procedure on another machine as if local","تنفذ دالة بحاسبة ثانية كأنها يمك"]],"تطلب من المطعم بالتلفون والأكلة توصلك.","3.18"],
+[4,"4.1","طبقة الشبكة والتوجيه",chain([["Logical Addressing","عنوان منطقي لكل جهاز"],["Routing","اختيار أفضل طريق"],["Fragmentation","تقطيع وإعادة تجميع"]]),[["Routing = finding the best path","التوجيه إيجاد أفضل مسار"]],"عنوان، طريق، تقطيع: هاي شغلة البريد.","4.1 4.2"],
+[4,"4.2","الإغراق Flooding",dFlood,[["Send on all links except the incoming one","يرسل لكل الوصلات عدا الداخلة منها"],["Control: TTL, sequence numbers, spanning tree","التحكم: TTL وأرقام تسلسلية وشجرة ممتدة"]],"إشاعة: تگولها للكل إلا اللي گالك.","4.3 4.4 4.5 4.6"],
+[4,"4.3","خوارزمية Dijkstra",dDij,[["Non-negative weights; pick the smallest unvisited node","أوزان غير سالبة، ويختار أصغر عقدة غير مزارة"],["Source = 0, others = infinity","المصدر 0 والباقي ما لا نهاية"]],"دائماً روح للأقرب اللي ما زرته.","4.7 4.8 4.9 4.10 4.11"],
+[4,"4.3","خوارزمية Bellman-Ford",dBF,[["Handles negative weights but slower","تقبل السالب بس أبطأ"],["Dx(y) = min { C(x,v) + Dv(y) }","الكلفة للجار + كلفة الجار للهدف"]],"مو دائماً المباشر أرخص، اسأل الجار.","4.12 4.15"],
+[4,"4.4","متجه المسافة DV",dDV,[["Share tables with neighbors only","يتشارك الجداول ويه الجيران بس"],["Problem: count-to-infinity; fix: split horizon","المشكلة العد للما لا نهاية، والعلاج split horizon"]],"DV = Bellman-Ford + جيران + RIP","4.13 4.14 4.19"],
+[4,"4.5","حالة الوصلة LS",dLS+chain([["Hello","اكتشف الجيران"],["Measure cost","قس الكلفة"],["Flood LSA","انشر للكل"],["Dijkstra","ابنِ شجرة أقصر مسار"]]),[["Every router has the full map","كل موجّه عنده الخارطة كاملة"]],"هلو ← قيس ← انشر ← احسب.","4.16 4.17 4.18"],
+[4,"4.6","DV مقابل LS",vs("Distance Vector",["معرفة محلية","Bellman-Ford","تقارب بطيء","Count-to-infinity","RIP · IGRP"],"Link State",["معرفة كاملة","Dijkstra","تقارب سريع","بدون العد","OSPF · IS-IS"],C.y,C.g),[["Link state converges faster","حالة الوصلة أسرع بالتقارب"]],"DV يسمع من الجار، LS شايف الخارطة.","4.20"],
+[4,"4.7","التوجيه الهرمي",dHier,[["Smaller routing tables, but paths may be longer","جداول أصغر بس المسار يمكن أطول"],["Intra-domain: inside. Inter-domain: between","Intra داخل و Inter بين"]],"تعرف شوارع محلتك، وللبعيد تعرف الباب بس.","4.21 4.22"],
+[5,"5.1","IGP مقابل EGP",vs("IGP",["داخل AS واحد","OSPF · EIGRP · RIP","مقاييس","تقارب سريع"],"EGP",["بين الأنظمة","BGP","سياسات","أبطأ"],C.b,C.p),[["AS = Autonomous System","النظام المستقل: شبكة بإدارة وحدة"]],"I = Interior داخل · E = Exterior خارج.","5.1 5.2"],
+[5,"5.2","RIP",dRIP,[["Updates every 30s; failure detection up to 180s","تحديث كل 30 ثانية، وكشف العطل لحد 180"],["v2 is classless and supports subnetting","النسخة 2 تدعم التقسيم الفرعي"]],"15 وصلنا · 16 ما نوصل · كل 30 نحچي.","5.3 5.4 5.5 5.6"],
+[5,"5.3","OSPF",dOSPF,[["Packets: Hello, DBD, LSR, LSU, LSAck","خمس رزم: تعارف، ملخص، طلب، تحديث، تأكيد"]],"Area 0 = الشارع الرئيسي.","5.7 5.8 5.9"],
+[5,"5.4","EIGRP",chain([["Cisco","بروتوكول هجين Hybrid"],["DUAL","مسارات بلا حلقات"],["Partial updates","يرسل التغيير فقط وقت يصير"]]),[["Advanced distance vector, an IGP","متجه مسافة متطور وداخلي"]],"Cisco + DUAL = EIGRP","5.10 5.11 5.12"],
+[5,"5.5","BGP",dBGP,[["Connects autonomous systems over TCP port 179","يربط الأنظمة المستقلة فوق TCP 179"]],"BGP سفير بين الدول، وبابه 179.","5.13 5.14",'الملزمة تعتبره Layer 4، وأغلب المراجع تحسبه بطبقة التطبيقات فوق TCP. بالامتحان امشِ على كلام الأستاذ.'],
+[6,"6.1","البث العام و STP",dSTP,[["Broadcast reaches every device; STP blocks loops","البث يوصل للكل، و STP يمنع الحلقات"]],"ميكرفون يسمعه الكل، و STP يمنع الصدى.","6.2"],
+[6,"6.2","البث المتعدد Multicast",dTree,[["Copies only at branching points; saves bandwidth","ينسخ عند التفرع فقط ويوفر السعة"],["PIM-DM prunes; PIM-SM uses a rendezvous point","DM يقلّم، و SM عنده نقطة التقاء"]],"رسالة وحدة وتتكاثر بس من يفترق الطريق.","6.6 6.7"],
+[6,"6.3","أنواع الإرسال",dCast,[["IPv6 replaces broadcast with multicast (ff00::/8)","IPv6 يستبدل البث العام بالمتعدد"]],"Uni واحد · Broad الكل · Multi كروب · Any الأقرب.","6.1 6.3 6.4 6.5"],
+[6,"6.4","IGMP",seq("Host","Router",[[-1,"Membership Query","منو بعده مشترك؟"],[1,"Membership Report","أني أريد أنضم"],[1,"Leave Group","راح أطلع"]]),[["Manages IPv4 multicast group membership","يدير عضوية مجموعات البث في IPv4"]],"IGMP مسؤول الكروب: G = Group.","6.8 6.9"],
+[7,"7.1","IPv4 و IPv6",dIP,[["IPv6 solves address exhaustion","IPv6 يحل نقص العناوين"],["Simplified header, built-in multicast and anycast","ترويسة أبسط ودعم مدمج"]],"4 ← 32 bit · 6 ← 128 bit","7.1 7.2 7.3 7.4"],
+[7,"7.2","IPsec",dTunnel("IPsec (Network layer)",C.p,"🔒 IP packet 🔒","سرية + سلامة + توثيق · IPv4 و IPv6"),[["Authenticates and encrypts each IP packet","يوثّق ويشفّر كل رزمة IP"]],"sec = security لطبقة IP.","7.5 7.6"],
+[7,"7.3","ICMP",dPing,[["Diagnostics and error reporting, directly over IP","للتشخيص والأخطاء، فوق IP مباشرة"]],"ICMP هو مراسل الأخطاء (مثل ping).","7.7"]
+];
+
+const Q=[{"c": 1, "n": 1, "q": "What is a network protocol?", "o": ["A computer screen", "A file type", "A network cable", "A set of communication rules"], "a": 3, "aq": "ما هو بروتوكول الشبكة؟", "ao": ["شاشة حاسوب", "نوع ملف", "كيبل شبكة", "مجموعة قواعد للاتصال"], "k": "Protocol = Rules", "e": "البروتوكول مثل قواعد اللعبة، كل الأجهزة تلتزم بيها حتى تفهم بعضها."}, {"c": 1, "n": 2, "q": "Why do we use layered models?", "o": ["To increase errors", "To reduce complexity", "To remove all protocols", "To stop communication"], "a": 1, "aq": "ليش نستخدم النماذج الطبقية؟", "ao": ["لزيادة الأخطاء", "لتقليل التعقيد", "لإزالة كل البروتوكولات", "لإيقاف الاتصال"], "k": "Layers = أقل تعقيد", "e": "بدل ما تشيل صندوق كبير مرة وحدة، تقسمه علب صغيرة سهلة."}, {"c": 1, "n": 3, "q": "What does OSI stand for?", "o": ["Open Systems Internet", "Open Systems Interconnection", "Open Software Information", "Online Service Interface"], "a": 1, "aq": "ماذا يعني اختصار OSI؟", "ao": ["أنظمة الإنترنت المفتوحة", "الربط البيني للأنظمة المفتوحة", "معلومات البرمجيات المفتوحة", "واجهة الخدمة على الإنترنت"], "k": "OSI: I = Interconnection", "e": "يعني طريقة تخلي أنظمة مختلفة تتشابك وتحچي ويه بعض."}, {"c": 1, "n": 4, "q": "How many layers are in the OSI model?", "o": ["4", "5", "3", "7"], "a": 3, "aq": "كم طبقة في نموذج OSI؟", "ao": ["4", "5", "3", "7"], "k": "OSI = 7", "e": "بناية OSI بيها 7 طوابق."}, {"c": 1, "n": 5, "q": "At the sender, data moves through the OSI layers in which direction?", "o": ["Up", "Down", "Only sideways", "It does not move"], "a": 1, "aq": "عند المرسل، بأي اتجاه تنتقل البيانات عبر طبقات OSI؟", "ao": ["إلى الأعلى", "إلى الأسفل", "جانبياً فقط", "لا تتحرك"], "k": "المرسل ينزل ↓", "e": "المرسل ينزّل الرسالة من فوق لتحت حتى تطلع للسلك."}, {"c": 1, "n": 6, "q": "At the receiver, data moves through the OSI layers in which direction?", "o": ["It does not move", "Down", "Up", "Only sideways"], "a": 2, "aq": "عند المستقبل، بأي اتجاه تنتقل البيانات عبر طبقات OSI؟", "ao": ["لا تتحرك", "إلى الأسفل", "إلى الأعلى", "جانبياً فقط"], "k": "المستقبل يصعد ↑", "e": "الرسالة توصل من السلك جوّه وتصعد لفوق للمستخدم."}, {"c": 1, "n": 7, "q": "Which OSI layer provides services such as email?", "o": ["Network", "Data Link", "Application", "Physical"], "a": 2, "aq": "أي طبقة في OSI تقدم خدمات مثل البريد الإلكتروني؟", "ao": ["الشبكة", "ربط البيانات", "التطبيقات", "الفيزيائية"], "k": "email / user = Application", "e": "الطبقة اللي تشوفها وتستخدمها بيدك: البريد والمتصفح."}, {"c": 1, "n": 8, "q": "Which OSI layer handles data format and encryption?", "o": ["Presentation", "Physical", "Network", "Session"], "a": 0, "aq": "أي طبقة في OSI تتعامل مع صيغة البيانات والتشفير؟", "ao": ["العرض (التقديم)", "الفيزيائية", "الشبكة", "الجلسة"], "k": "Format + Encryption = Presentation", "e": "هي المترجم: يرتب شكل الكلام ويخليه سري."}, {"c": 1, "n": 9, "q": "Which OSI layer starts and ends sessions?", "o": ["Network", "Transport", "Physical", "Session"], "a": 3, "aq": "أي طبقة في OSI تبدأ الجلسات وتنهيها؟", "ao": ["الشبكة", "النقل", "الفيزيائية", "الجلسة"], "k": "Sessions = Session", "e": "مثل المكالمة: تفتحها، تبقى شغالة، وتسدها."}, {"c": 1, "n": 10, "q": "Which OSI layer provides end-to-end delivery?", "o": ["Data Link", "Physical", "Presentation", "Transport"], "a": 3, "aq": "أي طبقة في OSI توفر التوصيل من طرف إلى طرف؟", "ao": ["ربط البيانات", "الفيزيائية", "العرض", "النقل"], "k": "End-to-end = Transport", "e": "ساعي يوصل الغرض من بيتك لبيت صديقك كاملاً."}, {"c": 1, "n": 11, "q": "What is the data unit of the OSI Transport layer?", "o": ["Frame", "Bit", "Segment", "Email"], "a": 2, "aq": "ما هي وحدة البيانات في طبقة النقل في OSI؟", "ao": ["إطار (Frame)", "بت (Bit)", "مقطع (Segment)", "بريد إلكتروني"], "k": "Transport = Segment", "e": "طبقة النقل تقطع الرسالة قطع اسمها Segments."}, {"c": 1, "n": 12, "q": "Which OSI layer transfers packets between networks?", "o": ["Physical", "Network", "Session", "Presentation"], "a": 1, "aq": "أي طبقة في OSI تنقل الرزم بين الشبكات؟", "ao": ["الفيزيائية", "الشبكة", "الجلسة", "العرض"], "k": "packets بين شبكات = Network", "e": "مثل البريد اللي ينقل الطرد من مدينة لمدينة."}, {"c": 1, "n": 13, "q": "Which OSI layer provides node-to-node delivery?", "o": ["Data Link", "Transport", "Session", "Application"], "a": 0, "aq": "أي طبقة في OSI توفر التوصيل من عقدة إلى عقدة؟", "ao": ["ربط البيانات", "النقل", "الجلسة", "التطبيقات"], "k": "Node-to-node = Data Link", "e": "توصل الغرض من جار للجار اللي يمّه، خطوة خطوة."}, {"c": 1, "n": 14, "q": "Which OSI layer sends bits through cables?", "o": ["Network", "Application", "Session", "Physical"], "a": 3, "aq": "أي طبقة في OSI ترسل البتات عبر الكيبلات؟", "ao": ["الشبكة", "التطبيقات", "الجلسة", "الفيزيائية"], "k": "bits + cables = Physical", "e": "هي السلك والفيشة والإشارة اللي تمشي بيه."}, {"c": 1, "n": 15, "q": "How many layers are in the TCP/IP model?", "o": ["6", "4", "7", "2"], "a": 1, "aq": "كم طبقة في نموذج TCP/IP؟", "ao": ["6", "4", "7", "2"], "k": "TCP/IP = 4", "e": "بناية TCP/IP أصغر، بيها 4 طوابق بس."}, {"c": 1, "n": 16, "q": "Which TCP/IP layer uses TCP and UDP?", "o": ["Internet", "Network Access", "Transport", "Application"], "a": 2, "aq": "أي طبقة في TCP/IP تستخدم TCP و UDP؟", "ao": ["الإنترنت", "الوصول للشبكة", "النقل", "التطبيقات"], "k": "TCP & UDP = Transport", "e": "TCP و UDP سيارتين توصيل تشتغلن بطبقة النقل."}, {"c": 1, "n": 17, "q": "Which TCP/IP layer handles IP addressing and routing?", "o": ["Network Access", "Application", "Internet", "Transport"], "a": 2, "aq": "أي طبقة في TCP/IP تتولى عنونة IP والتوجيه؟", "ao": ["الوصول للشبكة", "التطبيقات", "الإنترنت", "النقل"], "k": "IP + routing = Internet", "e": "هنا ينكتب عنوان البيت وينختار الطريق."}, {"c": 1, "n": 18, "q": "In TCP/IP, where are the OSI Session and Presentation layers included?", "o": ["Network Access layer", "Internet layer", "Transport layer", "Application layer"], "a": 3, "aq": "في TCP/IP، أين تندرج طبقتا الجلسة والعرض من OSI؟", "ao": ["طبقة الوصول للشبكة", "طبقة الإنترنت", "طبقة النقل", "طبقة التطبيقات"], "k": "Session + Presentation ← Application", "e": "TCP/IP دمج الغرفتين داخل غرفة التطبيقات."}, {"c": 2, "n": 1, "q": "What does HTTP stand for?", "o": ["Hypertext Transfer Protocol", "Hypertext Transport Process", "High Text Transfer Protocol", "Host Transfer Protocol"], "a": 0, "aq": "ماذا يعني اختصار HTTP؟", "ao": ["بروتوكول نقل النص الفائق", "عملية نقل النص الفائق", "بروتوكول نقل النص العالي", "بروتوكول نقل المضيف"], "k": "HT = Hypertext, TP = Transfer Protocol", "e": "هو ساعي البريد اللي يجيب صفحات الويب."}, {"c": 2, "n": 2, "q": "Which protocol is used to request a web page?", "o": ["SNMP", "SMTP", "HTTP", "DHCP"], "a": 2, "aq": "أي بروتوكول يُستخدم لطلب صفحة ويب؟", "ao": ["بروتوكول SNMP", "بروتوكول SMTP", "بروتوكول HTTP", "بروتوكول DHCP"], "k": "web page = HTTP", "e": "تگول للسيرفر: انطيني الصفحة، وتگولها بلغة HTTP."}, {"c": 2, "n": 3, "q": "In HTTP, who sends the request?", "o": ["Router", "Server", "Client", "Switch"], "a": 2, "aq": "في HTTP، من الذي يرسل الطلب؟", "ao": ["الموجّه", "الخادم", "العميل", "المبدّل"], "k": "Request من Client", "e": "أنت الزبون تطلب، والسيرفر هو المطعم يجيبلك."}, {"c": 2, "n": 4, "q": "What does stateless mean in HTTP?", "o": ["No requests are sent", "All requests are saved", "All requests are encrypted", "Each request is independent"], "a": 3, "aq": "ماذا يعني أن HTTP عديم الحالة (stateless)؟", "ao": ["لا تُرسل أي طلبات", "تُحفظ كل الطلبات", "تُشفّر كل الطلبات", "كل طلب مستقل بذاته"], "k": "Stateless = Independent", "e": "ذاكرته صفر: كل طلب يعتبره أول مرة."}, {"c": 2, "n": 5, "q": "Which protocol encrypts web communication?", "o": ["HTTP", "RIP", "Telnet", "HTTPS"], "a": 3, "aq": "أي بروتوكول يشفّر اتصال الويب؟", "ao": ["بروتوكول HTTP", "بروتوكول RIP", "بروتوكول Telnet", "بروتوكول HTTPS"], "k": "S = Secure", "e": "HTTP يرسل كلام مكشوف، HTTPS يخليه بخزنة مقفولة."}, {"c": 2, "n": 6, "q": "Which technology is used to secure HTTPS?", "o": ["IGMP", "TLS", "DNS", "DHCP"], "a": 1, "aq": "أي تقنية تُستخدم لتأمين HTTPS؟", "ao": ["تقنية IGMP", "تقنية TLS", "تقنية DNS", "تقنية DHCP"], "k": "HTTPS = SSL/TLS", "e": "TLS هو القفل اللي ينحط على الخزنة."}, {"c": 2, "n": 7, "q": "What does an HTTPS certificate help verify?", "o": ["Routing cost", "File size", "Server identity", "IP address length"], "a": 2, "aq": "بماذا تساعد شهادة HTTPS على التحقق؟", "ao": ["كلفة التوجيه", "حجم الملف", "هوية الخادم", "طول عنوان IP"], "k": "Certificate = Identity", "e": "مثل هوية السيرفر حتى تتأكد مو واحد منتحل."}, {"c": 2, "n": 8, "q": "Which HTTPS key is available to users?", "o": ["Wi-Fi password", "Private key", "Public key", "Routing key"], "a": 2, "aq": "أي مفتاح في HTTPS متاح للمستخدمين؟", "ao": ["كلمة سر الواي فاي", "المفتاح الخاص", "المفتاح العام", "مفتاح التوجيه"], "k": "للمستخدمين = Public", "e": "المفتاح العام قفل مفتوح يوزعونه للكل حتى يقفلون بيه."}, {"c": 2, "n": 9, "q": "Which HTTPS key is kept by the server?", "o": ["DNS cache", "Private key", "Port number", "Public key"], "a": 1, "aq": "أي مفتاح في HTTPS يحتفظ به الخادم؟", "ao": ["ذاكرة DNS المؤقتة", "المفتاح الخاص", "رقم المنفذ", "المفتاح العام"], "k": "بالسيرفر = Private", "e": "المفتاح اللي يفتح الصندوق يبقى بجيب السيرفر بس."}, {"c": 2, "n": 10, "q": "What is FTP used for?", "o": ["File transfer", "Network monitoring", "IP address assignment", "Email sending"], "a": 0, "aq": "فيمَ يُستخدم FTP؟", "ao": ["نقل الملفات", "مراقبة الشبكة", "تعيين عناوين IP", "إرسال البريد"], "k": "F = File", "e": "FTP عربانة تنقل الملفات من حاسبة لحاسبة."}, {"c": 2, "n": 11, "q": "How many channels does FTP use?", "o": ["4", "2", "1", "3"], "a": 1, "aq": "كم قناة يستخدم FTP؟", "ao": ["4", "2", "1", "3"], "k": "FTP = قناتين", "e": "قناة للأوامر وقناة للأغراض نفسها."}, {"c": 2, "n": 12, "q": "Which FTP channel carries commands?", "o": ["Email channel", "Data channel", "Control channel", "Routing channel"], "a": 2, "aq": "أي قناة في FTP تحمل الأوامر؟", "ao": ["قناة البريد", "قناة البيانات", "قناة التحكم", "قناة التوجيه"], "k": "commands = Control", "e": "قناة التحكم هي اللي تگول: نزّل، امسح، غيّر الاسم."}, {"c": 2, "n": 13, "q": "Which FTP channel carries files?", "o": ["DNS channel", "Control channel", "Data channel", "Mail channel"], "a": 2, "aq": "أي قناة في FTP تحمل الملفات؟", "ao": ["قناة DNS", "قناة التحكم", "قناة البيانات", "قناة البريد"], "k": "files = Data", "e": "قناة البيانات هي الشاحنة اللي تشيل الملفات."}, {"c": 2, "n": 14, "q": "Which protocol is used to send email?", "o": ["SMTP", "POP3", "IMAP", "DHCP"], "a": 0, "aq": "أي بروتوكول يُستخدم لإرسال البريد الإلكتروني؟", "ao": ["بروتوكول SMTP", "بروتوكول POP3", "بروتوكول IMAP", "بروتوكول DHCP"], "k": "S = Send", "e": "SMTP هو اللي يودّي رسالتك لصندوق الطرف الثاني."}, {"c": 2, "n": 15, "q": "What is the standard SMTP port?", "o": ["25", "110", "143", "993"], "a": 0, "aq": "ما هو المنفذ القياسي لـ SMTP؟", "ao": ["25", "110", "143", "993"], "k": "SMTP = 25", "e": "باب الإرسال رقمه 25."}, {"c": 2, "n": 16, "q": "Which protocol downloads email to a user's device?", "o": ["POP3", "SNMP", "RIP", "SMTP"], "a": 0, "aq": "أي بروتوكول ينزّل البريد إلى جهاز المستخدم؟", "ao": ["بروتوكول POP3", "بروتوكول SNMP", "بروتوكول RIP", "بروتوكول SMTP"], "k": "download = POP3", "e": "POP3 ياخذ الرسالة من الصندوق ويجيبها لبيتك."}, {"c": 2, "n": 17, "q": "Which email protocol allows downloaded messages to be read offline?", "o": ["SMTP", "DNS", "DHCP", "POP3"], "a": 3, "aq": "أي بروتوكول بريد يسمح بقراءة الرسائل المنزّلة دون اتصال؟", "ao": ["بروتوكول SMTP", "بروتوكول DNS", "بروتوكول DHCP", "بروتوكول POP3"], "k": "offline = POP3", "e": "الرسالة صارت بجهازك فتقراها حتى لو ماكو نت."}, {"c": 2, "n": 18, "q": "What is the regular POP3 port?", "o": ["179", "110", "143", "25"], "a": 1, "aq": "ما هو المنفذ العادي لـ POP3؟", "ao": ["179", "110", "143", "25"], "k": "POP3 = 110", "e": "باب POP3 رقمه 110."}, {"c": 2, "n": 19, "q": "Which protocol keeps email in sync across devices?", "o": ["Telnet", "IMAP", "FTP", "SMTP"], "a": 1, "aq": "أي بروتوكول يُبقي البريد متزامناً بين الأجهزة؟", "ao": ["بروتوكول Telnet", "بروتوكول IMAP", "بروتوكول FTP", "بروتوكول SMTP"], "k": "sync = IMAP", "e": "تقرا الرسالة بالموبايل تطلع مقروءة بالحاسبة هم."}, {"c": 2, "n": 20, "q": "Where does IMAP mainly store email?", "o": ["Mail server", "Router", "Network cable", "Switch"], "a": 0, "aq": "أين يخزّن IMAP البريد بشكل رئيسي؟", "ao": ["خادم البريد", "الموجّه", "كيبل الشبكة", "المبدّل"], "k": "IMAP يبقيه بالسيرفر", "e": "رسائلك تبقى بالمخزن الكبير وأنت تتفرج عليها."}, {"c": 2, "n": 21, "q": "What is the regular IMAP port?", "o": ["143", "179", "25", "110"], "a": 0, "aq": "ما هو المنفذ العادي لـ IMAP؟", "ao": ["143", "179", "25", "110"], "k": "IMAP = 143", "e": "باب IMAP رقمه 143."}, {"c": 2, "n": 22, "q": "What is the main job of DHCP?", "o": ["Transfer files", "Assign IP addresses", "Encrypt web pages", "Send emails"], "a": 1, "aq": "ما هي الوظيفة الرئيسية لـ DHCP؟", "ao": ["نقل الملفات", "تعيين عناوين IP", "تشفير صفحات الويب", "إرسال البريد"], "k": "DHCP = يوزع IP", "e": "مثل موظف يوزع أرقام غرف على كل ضيف جديد."}, {"c": 2, "n": 23, "q": "What is the first DHCP message?", "o": ["Offer", "Request", "Discover", "Acknowledge"], "a": 2, "aq": "ما هي أول رسالة في DHCP؟", "ao": ["رسالة العرض (Offer)", "رسالة الطلب (Request)", "رسالة الاكتشاف (Discover)", "رسالة التأكيد (Acknowledge)"], "k": "DORA: الأولى D", "e": "الجهاز يصيح: أكو أحد ينطيني عنوان؟"}, {"c": 2, "n": 24, "q": "Which DHCP message offers an available IP address?", "o": ["Discover", "Offer", "Request", "Acknowledge"], "a": 1, "aq": "أي رسالة DHCP تعرض عنوان IP متاحاً؟", "ao": ["رسالة Discover", "رسالة Offer", "رسالة Request", "رسالة Acknowledge"], "k": "يعرض = Offer", "e": "السيرفر يگول: هذا عنوان فارغ، تريده؟"}, {"c": 2, "n": 25, "q": "Which DHCP message accepts the offered IP address?", "o": ["Discover", "Request", "Offer", "Acknowledge"], "a": 1, "aq": "أي رسالة DHCP تقبل عنوان IP المعروض؟", "ao": ["رسالة Discover", "رسالة Request", "رسالة Offer", "رسالة Acknowledge"], "k": "يقبل العرض = Request", "e": "الجهاز يگول: إي، أريد هذا العنوان."}, {"c": 2, "n": 26, "q": "Which DHCP message confirms the IP address?", "o": ["Request", "Discover", "Offer", "Acknowledge"], "a": 3, "aq": "أي رسالة DHCP تؤكد عنوان IP؟", "ao": ["رسالة Request", "رسالة Discover", "رسالة Offer", "رسالة Acknowledge"], "k": "confirm = Acknowledge", "e": "السيرفر يگول: تم، صار إلك."}, {"c": 2, "n": 27, "q": "Which protocol changes a domain name into an IP address?", "o": ["SSH", "FTP", "SMTP", "DNS"], "a": 3, "aq": "أي بروتوكول يحوّل اسم النطاق إلى عنوان IP؟", "ao": ["بروتوكول SSH", "بروتوكول FTP", "بروتوكول SMTP", "بروتوكول DNS"], "k": "name → IP = DNS", "e": "دليل التلفون: تعطيه الاسم ينطيك الرقم."}, {"c": 2, "n": 28, "q": "Where are previous DNS results stored?", "o": ["FTP channel", "Mail folder", "TCP window", "Cache"], "a": 3, "aq": "أين تُخزَّن نتائج DNS السابقة؟", "ao": ["قناة FTP", "مجلد البريد", "نافذة TCP", "الذاكرة المؤقتة (Cache)"], "k": "previous = Cache", "e": "الحاسبة تحفظ الرقم حتى ما تسأل عليه مرة ثانية."}, {"c": 2, "n": 29, "q": "What is .com an example of?", "o": ["IP address", "Email protocol", "Top-level domain (TLD)", "MAC address"], "a": 2, "aq": ".com مثال على ماذا؟", "ao": ["عنوان IP", "بروتوكول بريد", "نطاق المستوى الأعلى (TLD)", "عنوان MAC"], "k": ".com = TLD", "e": "هو آخر جزء بالاسم، مثل اسم المحافظة بالعنوان."}, {"c": 2, "n": 30, "q": "Which DNS server is the first in the recursive lookup chain?", "o": ["TLD server", "Root server", "Mail server", "Authoritative server"], "a": 1, "aq": "أي خادم DNS هو الأول في سلسلة البحث التكراري؟", "ao": ["خادم TLD", "الخادم الجذر", "خادم البريد", "الخادم المخوّل"], "k": "الأول = Root", "e": "تبدي من الجذر، مثل ما الشجرة تبدي من جذرها."}, {"c": 2, "n": 31, "q": "Which DNS server returns the requested website IP address?", "o": ["Mail server", "Authoritative server", "FTP server", "Root server"], "a": 1, "aq": "أي خادم DNS يُرجع عنوان IP للموقع المطلوب؟", "ao": ["خادم البريد", "الخادم المخوّل", "خادم FTP", "الخادم الجذر"], "k": "الجواب النهائي = Authoritative", "e": "هو صاحب العلم الأكيد بعنوان الموقع."}, {"c": 2, "n": 32, "q": "What is SNMP used for?", "o": ["File transfer", "Web browsing", "Email sending", "Network management"], "a": 3, "aq": "فيمَ يُستخدم SNMP؟", "ao": ["نقل الملفات", "تصفح الويب", "إرسال البريد", "إدارة الشبكة"], "k": "NM = Network Management", "e": "دكتور يفحص أجهزة الشبكة ويشوف صحتها."}, {"c": 2, "n": 33, "q": "Which SNMP component monitors the network?", "o": ["Manager", "Mail client", "Browser", "Agent"], "a": 0, "aq": "أي مكوّن في SNMP يراقب الشبكة؟", "ao": ["المدير (Manager)", "عميل البريد", "المتصفح", "الوكيل (Agent)"], "k": "يراقب = Manager", "e": "المدير يسأل ويراقب، والوكيل موظف داخل الجهاز يجاوبه."}, {"c": 2, "n": 34, "q": "Which SNMP message requests device information?", "o": ["Get Request", "Trap", "Offer", "Set Request"], "a": 0, "aq": "أي رسالة SNMP تطلب معلومات من الجهاز؟", "ao": ["رسالة Get Request", "رسالة Trap", "رسالة Offer", "رسالة Set Request"], "k": "طلب معلومة = Get", "e": "Get يعني جيبلي: شگد استهلاك المعالج؟"}, {"c": 2, "n": 35, "q": "What does MIB define in SNMP?", "o": ["The website address", "The TCP window size", "The FTP password", "Device information that can be collected"], "a": 3, "aq": "ماذا يعرّف MIB في SNMP؟", "ao": ["عنوان الموقع", "حجم نافذة TCP", "كلمة سر FTP", "معلومات الجهاز التي يمكن جمعها"], "k": "MIB = قاموس المعلومات", "e": "قائمة بكل الأسئلة اللي يگدر الوكيل يجاوب عليها."}, {"c": 2, "n": 36, "q": "Which SNMP message changes a device setting?", "o": ["Discover", "Get Request", "Set Request", "Trap"], "a": 2, "aq": "أي رسالة SNMP تغيّر إعداداً في الجهاز؟", "ao": ["رسالة Discover", "رسالة Get Request", "رسالة Set Request", "رسالة Trap"], "k": "تغيير = Set", "e": "Set يعني اضبط: غيّر هذا الإعداد."}, {"c": 2, "n": 37, "q": "Which SNMP message reports a problem to the manager?", "o": ["Get Request", "Offer", "Trap", "Set Request"], "a": 2, "aq": "أي رسالة SNMP تبلّغ المدير بمشكلة؟", "ao": ["رسالة Get Request", "رسالة Offer", "رسالة Trap", "رسالة Set Request"], "k": "alert = Trap", "e": "جرس إنذار يدگه الوكيل من تصير مصيبة."}, {"c": 2, "n": 38, "q": "Which protocol provides secure remote access?", "o": ["HTTP", "Telnet", "SSH", "POP3"], "a": 2, "aq": "أي بروتوكول يوفر وصولاً آمناً عن بُعد؟", "ao": ["بروتوكول HTTP", "بروتوكول Telnet", "بروتوكول SSH", "بروتوكول POP3"], "k": "Secure remote = SSH", "e": "تتحكم بجهاز بعيد من داخل نفق محد يشوف بيه."}, {"c": 2, "n": 39, "q": "Which protocol transfers files securely using SSH?", "o": ["DNS", "RIP", "SMTP", "SFTP"], "a": 3, "aq": "أي بروتوكول ينقل الملفات بأمان باستخدام SSH؟", "ao": ["بروتوكول DNS", "بروتوكول RIP", "بروتوكول SMTP", "بروتوكول SFTP"], "k": "S + FTP = SFTP", "e": "FTP بس لابس درع SSH."}, {"c": 2, "n": 40, "q": "How does Telnet send login details?", "o": ["Plain text", "As audio", "Encrypted text", "As images"], "a": 0, "aq": "كيف يرسل Telnet بيانات تسجيل الدخول؟", "ao": ["نص صريح", "كصوت", "نص مشفّر", "كصور"], "k": "Telnet = Plain text", "e": "يصيح بكلمة السر بصوت عالي والكل يسمعها."}, {"c": 3, "n": 1, "q": "What is the main goal of congestion control?", "o": ["Prevent network overload", "Assign IP addresses", "Send emails", "Manage passwords"], "a": 0, "aq": "ما هو الهدف الرئيسي من التحكم بالازدحام؟", "ao": ["منع التحميل الزائد على الشبكة", "تعيين عناوين IP", "إرسال البريد", "إدارة كلمات السر"], "k": "Congestion = الشبكة", "e": "مثل شرطي المرور يمنع الشارع ينغلق."}, {"c": 3, "n": 2, "q": "What can network congestion cause?", "o": ["More IP addresses", "Less network traffic", "Packet loss", "More free bandwidth"], "a": 2, "aq": "ماذا يمكن أن يسبب ازدحام الشبكة؟", "ao": ["المزيد من عناوين IP", "حركة أقل في الشبكة", "ضياع الرزم", "سعة حزمة فارغة أكثر"], "k": "زحمة = Packet loss", "e": "من يصير زحام، بعض الطرود تضيع بالطريق."}, {"c": 3, "n": 3, "q": "Which TCP mechanism starts with a small sending rate?", "o": ["Flow Control", "Slow Start", "File Transfer", "DNS Lookup"], "a": 1, "aq": "أي آلية في TCP تبدأ بمعدل إرسال صغير؟", "ao": ["التحكم بالتدفق", "البدء البطيء", "نقل الملفات", "بحث DNS"], "k": "small start = Slow Start", "e": "يمشي على كيفه بالبداية وبعدين يسرّع."}, {"c": 3, "n": 4, "q": "During Congestion Avoidance, TCP increases its rate how?", "o": ["Not at all", "Only after closing", "More slowly", "Instantly to maximum"], "a": 2, "aq": "كيف يزيد TCP معدله أثناء تجنب الازدحام؟", "ao": ["لا يزيد أبداً", "فقط بعد الإغلاق", "ببطء أكثر", "فوراً إلى الحد الأقصى"], "k": "Avoidance = ببطء", "e": "قرب من الحد فيزيد شوية شوية حتى ما تنفجر."}, {"c": 3, "n": 5, "q": "Which mechanism resends lost packets without waiting for a timeout?", "o": ["Slow Start", "Fast Retransmit", "DNS Lookup", "Flow Control"], "a": 1, "aq": "أي آلية تعيد إرسال الرزم الضائعة دون انتظار انتهاء المهلة؟", "ao": ["البدء البطيء", "إعادة الإرسال السريع", "بحث DNS", "التحكم بالتدفق"], "k": "resend بلا timeout = Fast Retransmit", "e": "ضاعت قطعة؟ يدزها فوراً وما ينتظر."}, {"c": 3, "n": 6, "q": "Which TCP algorithm has Fast Recovery, unlike Tahoe?", "o": ["Tahoe", "Reno", "UDP", "DNS"], "a": 1, "aq": "أي خوارزمية TCP تمتلك التعافي السريع على عكس Tahoe؟", "ao": ["خوارزمية Tahoe", "خوارزمية Reno", "بروتوكول UDP", "بروتوكول DNS"], "k": "Reno = Tahoe + Fast Recovery", "e": "Tahoe يوگع ويبدي من الصفر، Reno يوگع ويگوم من النص."}, {"c": 3, "n": 7, "q": "Which TCP algorithm uses delay to predict congestion?", "o": ["Tahoe", "FTP", "Vegas", "RIP"], "a": 2, "aq": "أي خوارزمية TCP تستخدم التأخير للتنبؤ بالازدحام؟", "ao": ["خوارزمية Tahoe", "بروتوكول FTP", "خوارزمية Vegas", "بروتوكول RIP"], "k": "delay = Vegas", "e": "يحس بالزحمة من التأخير قبل لا تضيع الطرود."}, {"c": 3, "n": 8, "q": "Which TCP algorithm is designed for high-speed networks and uses a cubic function?", "o": ["Reno", "Tahoe", "Cubic", "Vegas"], "a": 2, "aq": "أي خوارزمية TCP مصممة للشبكات عالية السرعة وتستخدم دالة تكعيبية؟", "ao": ["خوارزمية Reno", "خوارزمية Tahoe", "خوارزمية Cubic", "خوارزمية Vegas"], "k": "cubic function = Cubic", "e": "اسمها وياها: المكعب للشبكات السريعة."}, {"c": 3, "n": 9, "q": "What does flow control protect?", "o": ["Routing table", "DNS server", "Receiver", "Web page"], "a": 2, "aq": "ماذا يحمي التحكم بالتدفق؟", "ao": ["جدول التوجيه", "خادم DNS", "المستقبِل", "صفحة الويب"], "k": "Flow = Receiver", "e": "لا تصب ماي أسرع من ما يشرب صاحبك."}, {"c": 3, "n": 10, "q": "Which mechanism uses a window size in TCP?", "o": ["Sliding Window", "Shortest Path", "DNS Lookup", "Flooding"], "a": 0, "aq": "أي آلية تستخدم حجم النافذة في TCP؟", "ao": ["النافذة المنزلقة", "أقصر مسار", "بحث DNS", "الإغراق"], "k": "window = Sliding Window", "e": "شباك يحدد شگد قطعة تگدر تدز قبل ما يجيك الرد."}, {"c": 3, "n": 11, "q": "Who tells the sender the TCP window size?", "o": ["Receiver", "Router", "DNS server", "Mail server"], "a": 0, "aq": "من يخبر المرسل بحجم نافذة TCP؟", "ao": ["المستقبِل", "الموجّه", "خادم DNS", "خادم البريد"], "k": "window size من Receiver", "e": "المستلم يگول: عندي مكان لهالگد بس."}, {"c": 3, "n": 12, "q": "What happens when the TCP window size is zero?", "o": ["The browser closes", "The sender waits", "The sender speeds up", "The IP changes"], "a": 1, "aq": "ماذا يحدث عندما يكون حجم نافذة TCP صفراً؟", "ao": ["يُغلق المتصفح", "ينتظر المرسل", "يسرّع المرسل", "يتغير عنوان IP"], "k": "window 0 = Wait", "e": "المخزن مليان، اوگف لحد ما يفرغ."}, {"c": 3, "n": 13, "q": "What does an ACK allow the sliding window to do?", "o": ["Close the network", "Delete all packets", "Change the IP address", "Move forward"], "a": 3, "aq": "ماذا يتيح ACK للنافذة المنزلقة أن تفعل؟", "ao": ["إغلاق الشبكة", "حذف كل الرزم", "تغيير عنوان IP", "التقدم إلى الأمام"], "k": "ACK = slide forward", "e": "وصلتني! فالشباك يتحرك للقطع اللي بعدها."}, {"c": 3, "n": 14, "q": "Which protocol is connectionless?", "o": ["SSH", "TCP", "UDP", "FTP"], "a": 2, "aq": "أي بروتوكول غير موجّه للاتصال (connectionless)؟", "ao": ["بروتوكول SSH", "بروتوكول TCP", "بروتوكول UDP", "بروتوكول FTP"], "k": "connectionless = UDP", "e": "يذب الرسالة وما يسأل إذا وصلت."}, {"c": 3, "n": 15, "q": "Which transport protocol provides reliable delivery?", "o": ["TCP", "ICMP", "IGMP", "UDP"], "a": 0, "aq": "أي بروتوكول نقل يوفر توصيلاً موثوقاً؟", "ao": ["بروتوكول TCP", "بروتوكول ICMP", "بروتوكول IGMP", "بروتوكول UDP"], "k": "reliable = TCP", "e": "بريد مسجّل: لازم توقّع على الاستلام."}, {"c": 3, "n": 16, "q": "Which transport protocol is commonly used for online gaming?", "o": ["SMTP", "FTP", "TCP", "UDP"], "a": 3, "aq": "أي بروتوكول نقل يُستخدم عادة في الألعاب عبر الإنترنت؟", "ao": ["بروتوكول SMTP", "بروتوكول FTP", "بروتوكول TCP", "بروتوكول UDP"], "k": "gaming = UDP", "e": "باللعبة السرعة أهم من كل قطعة."}, {"c": 3, "n": 17, "q": "Which protocol is commonly used for reliable file transfer at the Transport layer?", "o": ["IGMP", "UDP", "ICMP", "TCP"], "a": 3, "aq": "أي بروتوكول يُستخدم عادة لنقل الملفات بموثوقية في طبقة النقل؟", "ao": ["بروتوكول IGMP", "بروتوكول UDP", "بروتوكول ICMP", "بروتوكول TCP"], "k": "reliable file = TCP", "e": "الملف لازم يوصل كامل بلا ولا حرف ناقص."}, {"c": 3, "n": 18, "q": "What does RPC allow a program to do?", "o": ["Run a procedure on another machine", "Assign IP addresses", "Find a routing path", "Encrypt web pages"], "a": 0, "aq": "ماذا يتيح RPC للبرنامج أن يفعل؟", "ao": ["تنفيذ إجراء على جهاز آخر", "تعيين عناوين IP", "إيجاد مسار توجيه", "تشفير صفحات الويب"], "k": "RPC = Remote Procedure", "e": "تطلب من حاسبة ثانية تسوي شغلة كأنها يمك."}, {"c": 3, "n": 19, "q": "How many messages are in the TCP three-way handshake?", "o": ["3", "2", "5", "4"], "a": 0, "aq": "كم رسالة في المصافحة الثلاثية لـ TCP؟", "ao": ["3", "2", "5", "4"], "k": "Three-way = 3", "e": "اسمها يگول: ثلاثة."}, {"c": 3, "n": 20, "q": "What is the correct order of the TCP handshake?", "o": ["ACK, ACK, SYN", "SYN, SYN-ACK, ACK", "ACK, SYN, SYN-ACK", "SYN-ACK, ACK, SYN"], "a": 1, "aq": "ما هو الترتيب الصحيح لمصافحة TCP؟", "ao": ["ACK ثم ACK ثم SYN", "SYN ثم SYN-ACK ثم ACK", "ACK ثم SYN ثم SYN-ACK", "SYN-ACK ثم ACK ثم SYN"], "k": "SYN → SYN-ACK → ACK", "e": "هلو؟ / هلو، أسمعك / تمام، نبدي."}, {"c": 4, "n": 1, "q": "What is a main function of the Network layer?", "o": ["Session management", "Data formatting", "Routing", "Email storage"], "a": 2, "aq": "ما هي إحدى الوظائف الرئيسية لطبقة الشبكة؟", "ao": ["إدارة الجلسات", "تنسيق البيانات", "التوجيه", "تخزين البريد"], "k": "Network layer = Routing", "e": "هي اللي تختار الطريق للطرد."}, {"c": 4, "n": 2, "q": "What is routing used for?", "o": ["Encrypting files", "Managing passwords", "Finding the best path", "Sending email"], "a": 2, "aq": "فيمَ يُستخدم التوجيه؟", "ao": ["تشفير الملفات", "إدارة كلمات السر", "إيجاد أفضل مسار", "إرسال البريد"], "k": "Routing = Best path", "e": "مثل خرائط گوگل تختارلك أحسن شارع."}, {"c": 4, "n": 3, "q": "In flooding, where does a router send a packet?", "o": ["All links except the incoming link", "Only the incoming link", "No links", "Only one fixed link"], "a": 0, "aq": "في الإغراق (flooding)، أين يرسل الموجّه الرزمة؟", "ao": ["كل الوصلات عدا الوصلة الداخلة منها", "الوصلة الداخلة فقط", "لا يرسلها", "وصلة ثابتة واحدة فقط"], "k": "all except incoming", "e": "يگول الخبر للكل، إلا اللي گاله إياه."}, {"c": 4, "n": 4, "q": "What limits the number of hops in flooding?", "o": ["TTL", "MIB", "FTP", "DNS"], "a": 0, "aq": "ما الذي يحدد عدد القفزات في الإغراق؟", "ao": ["حقل TTL", "قاعدة MIB", "بروتوكول FTP", "بروتوكول DNS"], "k": "hops limit = TTL", "e": "عمر الرزمة: ينقص بكل قفزة وبالصفر تموت."}, {"c": 4, "n": 5, "q": "What is a disadvantage of uncontrolled flooding?", "o": ["No packets are sent", "No packet copies", "Too many duplicate packets", "No network traffic"], "a": 2, "aq": "ما هو أحد عيوب الإغراق غير المتحكَّم به؟", "ao": ["لا تُرسل رزم", "لا توجد نسخ من الرزم", "كثرة الرزم المكررة", "لا توجد حركة في الشبكة"], "k": "uncontrolled = duplicates", "e": "إشاعة تتكرر وتتكرر لحد ما تخبّص الشبكة."}, {"c": 4, "n": 6, "q": "Which flooding method uses unique packet IDs to avoid duplicates?", "o": ["DNS cache", "Sequence numbers", "IP address assignment", "Email folders"], "a": 1, "aq": "أي طريقة إغراق تستخدم معرّفات فريدة للرزم لتجنب التكرار؟", "ao": ["ذاكرة DNS المؤقتة", "الأرقام التسلسلية", "تعيين عناوين IP", "مجلدات البريد"], "k": "unique IDs = Sequence numbers", "e": "كل رسالة بيها رقم، إذا شفته قبل ما تعيدها."}, {"c": 4, "n": 7, "q": "Which routing method tries to find the path with the lowest total cost?", "o": ["Flooding", "Shortest Path Routing", "Flow Control", "Congestion Control"], "a": 1, "aq": "أي طريقة توجيه تحاول إيجاد المسار ذي أقل كلفة كلية؟", "ao": ["الإغراق", "توجيه أقصر مسار", "التحكم بالتدفق", "التحكم بالازدحام"], "k": "lowest cost = Shortest Path", "e": "تختار أرخص طريق مو شرط أقصره بالعين."}, {"c": 4, "n": 8, "q": "Which algorithm works with non-negative link weights?", "o": ["Sliding Window", "Dijkstra", "SMTP", "Slow Start"], "a": 1, "aq": "أي خوارزمية تعمل مع أوزان وصلات غير سالبة؟", "ao": ["النافذة المنزلقة", "خوارزمية Dijkstra", "بروتوكول SMTP", "البدء البطيء"], "k": "non-negative = Dijkstra", "e": "Dijkstra ما يحب الأرقام السالبة."}, {"c": 4, "n": 9, "q": "In Dijkstra's algorithm, what is the initial distance to the source?", "o": ["0", "Infinity", "1", "10"], "a": 0, "aq": "في خوارزمية Dijkstra، ما هي المسافة الابتدائية للمصدر؟", "ao": ["0", "ما لا نهاية", "1", "10"], "k": "source = 0", "e": "أنت بمكانك، مسافتك لنفسك صفر."}, {"c": 4, "n": 10, "q": "In Dijkstra's algorithm, which unvisited node is selected next?", "o": ["The last node in the table", "The node with the smallest distance", "A random node", "The node with the largest distance"], "a": 1, "aq": "في خوارزمية Dijkstra، أي عقدة غير مزارة تُختار تالياً؟", "ao": ["آخر عقدة في الجدول", "العقدة ذات أصغر مسافة", "عقدة عشوائية", "العقدة ذات أكبر مسافة"], "k": "next = smallest distance", "e": "دائماً روح للأقرب اللي بعد ما زرته."}, {"c": 4, "n": 11, "q": "A path has two link costs: 5 and 3. What is its total cost?", "o": ["2", "5", "8", "15"], "a": 2, "aq": "مسار فيه كلفتا وصلتين: 5 و 3. ما كلفته الكلية؟", "ao": ["2", "5", "8", "15"], "k": "الكلفة = جمع", "e": "5 + 3 = 8."}, {"c": 4, "n": 12, "q": "Which shortest path algorithm can handle negative edge weights?", "o": ["Bellman-Ford", "Sliding Window", "Dijkstra", "Flooding"], "a": 0, "aq": "أي خوارزمية أقصر مسار تستطيع التعامل مع الأوزان السالبة؟", "ao": ["خوارزمية Bellman-Ford", "النافذة المنزلقة", "خوارزمية Dijkstra", "الإغراق"], "k": "negative = Bellman-Ford", "e": "Bellman-Ford أبطأ بس ما يخاف من السالب."}, {"c": 4, "n": 13, "q": "In Distance Vector Routing, routers share tables with whom?", "o": ["Their neighbors", "Web browsers", "All end devices", "All email users"], "a": 0, "aq": "في توجيه متجه المسافة، مع من تتشارك الموجّهات جداولها؟", "ao": ["جيرانها", "متصفحات الويب", "كل الأجهزة الطرفية", "كل مستخدمي البريد"], "k": "DV = neighbors", "e": "يسولف بس ويه جيرانه."}, {"c": 4, "n": 14, "q": "Which algorithm is used in Distance Vector Routing?", "o": ["Slow Start", "DNS Lookup", "Dijkstra", "Bellman-Ford"], "a": 3, "aq": "أي خوارزمية تُستخدم في توجيه متجه المسافة؟", "ao": ["البدء البطيء", "بحث DNS", "خوارزمية Dijkstra", "خوارزمية Bellman-Ford"], "k": "DV = Bellman-Ford", "e": "متجه المسافة ← بيلمان. حالة الوصلة ← ديكسترا."}, {"c": 4, "n": 15, "q": "A direct path costs 5. A path through a neighbor costs 1 + 2. Which cost is better?", "o": ["3", "5", "7", "6"], "a": 0, "aq": "مسار مباشر كلفته 5، ومسار عبر جار كلفته 1 + 2. أي كلفة أفضل؟", "ao": ["3", "5", "7", "6"], "k": "min = 3", "e": "طريق الجار 3 أرخص من 5."}, {"c": 4, "n": 16, "q": "Which routing method builds a full map of the network?", "o": ["Flow Control", "Distance Vector", "Flooding only", "Link State"], "a": 3, "aq": "أي طريقة توجيه تبني خريطة كاملة للشبكة؟", "ao": ["التحكم بالتدفق", "متجه المسافة", "الإغراق فقط", "حالة الوصلة"], "k": "full map = Link State", "e": "كل موجّه عنده خارطة المدينة كلها."}, {"c": 4, "n": 17, "q": "Which packets help Link-State routers discover neighbors?", "o": ["TCP ACK", "Email packets", "Hello packets", "DHCP Offer"], "a": 2, "aq": "أي رزم تساعد موجّهات حالة الوصلة على اكتشاف الجيران؟", "ao": ["رزم TCP ACK", "رزم البريد", "رزم Hello", "رسالة DHCP Offer"], "k": "neighbors = Hello", "e": "يگول: هلو! منو يمي؟"}, {"c": 4, "n": 18, "q": "Which algorithm builds the shortest path tree in Link-State Routing?", "o": ["Bellman-Ford", "Slow Start", "Sliding Window", "Dijkstra"], "a": 3, "aq": "أي خوارزمية تبني شجرة أقصر مسار في توجيه حالة الوصلة؟", "ao": ["خوارزمية Bellman-Ford", "البدء البطيء", "النافذة المنزلقة", "خوارزمية Dijkstra"], "k": "LS = Dijkstra", "e": "بعد ما تكمل الخارطة، Dijkstra يرسم أقصر الطرق."}, {"c": 4, "n": 19, "q": "Which problem is associated with Distance Vector Routing?", "o": ["Email spam", "Count-to-infinity", "File corruption", "IP address shortage"], "a": 1, "aq": "أي مشكلة ترتبط بتوجيه متجه المسافة؟", "ao": ["البريد المزعج", "العد إلى ما لا نهاية", "تلف الملفات", "نقص عناوين IP"], "k": "DV = Count-to-infinity", "e": "الجيران يصدقون بعض غلط ويبقى الرقم يكبر."}, {"c": 4, "n": 20, "q": "Which routing method usually converges faster?", "o": ["Distance Vector", "Flow Control", "Uncontrolled Flooding", "Link State"], "a": 3, "aq": "أي طريقة توجيه تتقارب عادة أسرع؟", "ao": ["متجه المسافة", "التحكم بالتدفق", "الإغراق غير المتحكم به", "حالة الوصلة"], "k": "faster = Link State", "e": "اللي عنده الخارطة كاملة يقرر أسرع."}, {"c": 4, "n": 21, "q": "What is a benefit of hierarchical routing?", "o": ["Larger routing tables", "No routing information", "More duplicate packets", "Smaller routing tables"], "a": 3, "aq": "ما فائدة التوجيه الهرمي؟", "ao": ["جداول توجيه أكبر", "لا توجد معلومات توجيه", "رزم مكررة أكثر", "جداول توجيه أصغر"], "k": "Hierarchical = جداول أصغر", "e": "تحفظ شوارع منطقتك بس، والباقي تعرف بابه."}, {"c": 4, "n": 22, "q": "What does inter-domain routing mean?", "o": ["Routing between domains", "Transferring files", "Sending email", "Routing within one domain"], "a": 0, "aq": "ماذا يعني التوجيه بين النطاقات (inter-domain)؟", "ao": ["التوجيه بين النطاقات", "نقل الملفات", "إرسال البريد", "التوجيه داخل نطاق واحد"], "k": "Inter = بين ، Intra = داخل", "e": "Inter سفر بين مدن، Intra تجوال داخل المدينة."}, {"c": 5, "n": 1, "q": "Where is an IGP used?", "o": ["Only on web servers", "Within one AS", "Between different ASes", "Only in email systems"], "a": 1, "aq": "أين يُستخدم IGP؟", "ao": ["على خوادم الويب فقط", "داخل نظام مستقل (AS) واحد", "بين أنظمة مستقلة مختلفة", "في أنظمة البريد فقط"], "k": "I = Interior = داخل", "e": "IGP مال داخل البيت."}, {"c": 5, "n": 2, "q": "Where is an EGP used?", "o": ["Within one AS only", "Inside one computer", "Inside one web page", "Between different ASes"], "a": 3, "aq": "أين يُستخدم EGP؟", "ao": ["داخل نظام مستقل واحد فقط", "داخل حاسوب واحد", "داخل صفحة ويب واحدة", "بين أنظمة مستقلة مختلفة"], "k": "E = Exterior = بين", "e": "EGP مال بين البيوت."}, {"c": 5, "n": 3, "q": "What metric does RIP use?", "o": ["Hop count", "IP address length", "Email size", "File size"], "a": 0, "aq": "ما المقياس الذي يستخدمه RIP؟", "ao": ["عدد القفزات", "طول عنوان IP", "حجم البريد", "حجم الملف"], "k": "RIP = Hop count", "e": "يعدّ كم موجّه بالطريق وبس."}, {"c": 5, "n": 4, "q": "What is the maximum reachable hop count in RIP?", "o": ["30", "255", "15", "16"], "a": 2, "aq": "ما أقصى عدد قفزات يمكن الوصول إليه في RIP؟", "ao": ["30", "255", "15", "16"], "k": "RIP max = 15 (الـ16 unreachable)", "e": "أصابعه توصل لـ15، وبعدها يگول ما أگدر أوصل."}, {"c": 5, "n": 5, "q": "How often does RIP send regular routing updates?", "o": ["Every 10 minutes", "Every 30 seconds", "Every hour", "Every 5 seconds"], "a": 1, "aq": "كم مرة يرسل RIP تحديثات التوجيه الدورية؟", "ao": ["كل 10 دقائق", "كل 30 ثانية", "كل ساعة", "كل 5 ثوانٍ"], "k": "RIP = 30s", "e": "كل نص دقيقة يسولف لجيرانه."}, {"c": 5, "n": 6, "q": "Which RIP version supports subnetting?", "o": ["BGP", "OSPF", "RIP v2", "RIP v1"], "a": 2, "aq": "أي إصدار من RIP يدعم التقسيم الفرعي (subnetting)؟", "ao": ["بروتوكول BGP", "بروتوكول OSPF", "الإصدار RIP v2", "الإصدار RIP v1"], "k": "subnet = v2", "e": "النسخة الثانية أذكى وتفهم الشبكات الفرعية."}, {"c": 5, "n": 7, "q": "What type of routing protocol is OSPF?", "o": ["Email protocol", "File transfer protocol", "Distance Vector", "Link State"], "a": 3, "aq": "ما نوع بروتوكول التوجيه OSPF؟", "ao": ["بروتوكول بريد", "بروتوكول نقل ملفات", "متجه المسافة", "حالة الوصلة"], "k": "OSPF = Link State", "e": "يرسم خارطة كاملة للشبكة."}, {"c": 5, "n": 8, "q": "What is the backbone area in OSPF?", "o": ["Area 3", "Area 0", "Area 1", "Area 2"], "a": 1, "aq": "ما هي المنطقة الأساسية (backbone) في OSPF؟", "ao": ["المنطقة 3", "المنطقة 0", "المنطقة 1", "المنطقة 2"], "k": "backbone = Area 0", "e": "المنطقة صفر هي الشارع الرئيسي وكل المناطق ترتبط بيه."}, {"c": 5, "n": 9, "q": "Which OSPF packet finds neighboring routers?", "o": ["LSAck", "Hello", "LSU", "LSR"], "a": 1, "aq": "أي رزمة OSPF تجد الموجّهات المجاورة؟", "ao": ["رزمة LSAck", "رزمة Hello", "رزمة LSU", "رزمة LSR"], "k": "neighbors = Hello", "e": "يدگ الباب ويگول هلو."}, {"c": 5, "n": 10, "q": "Which company developed EIGRP?", "o": ["Apple", "Google", "Microsoft", "Cisco"], "a": 3, "aq": "أي شركة طوّرت EIGRP؟", "ao": ["شركة Apple", "شركة Google", "شركة Microsoft", "شركة Cisco"], "k": "EIGRP = Cisco", "e": "اختراع سيسكو."}, {"c": 5, "n": 11, "q": "Which algorithm is used by EIGRP?", "o": ["Slow Start", "DUAL", "DNS Lookup", "Dijkstra"], "a": 1, "aq": "أي خوارزمية يستخدمها EIGRP؟", "ao": ["البدء البطيء", "خوارزمية DUAL", "بحث DNS", "خوارزمية Dijkstra"], "k": "EIGRP = DUAL", "e": "DUAL يضمن ما تدور الرزمة بحلقة."}, {"c": 5, "n": 12, "q": "When does EIGRP send partial routing updates?", "o": ["Every time a user sends email", "Only when a browser opens", "When the topology changes", "Never"], "a": 2, "aq": "متى يرسل EIGRP تحديثات توجيه جزئية؟", "ao": ["كلما أرسل مستخدم بريداً", "فقط عند فتح المتصفح", "عند تغيّر بنية الشبكة", "أبداً"], "k": "partial = عند التغيير", "e": "ما يحچي إلا إذا صار شي جديد."}, {"c": 5, "n": 13, "q": "Which protocol routes traffic between autonomous systems?", "o": ["BGP", "OSPF", "RIP", "DHCP"], "a": 0, "aq": "أي بروتوكول يوجّه الحركة بين الأنظمة المستقلة؟", "ao": ["بروتوكول BGP", "بروتوكول OSPF", "بروتوكول RIP", "بروتوكول DHCP"], "k": "between AS = BGP", "e": "BGP سفير بين دول الإنترنت."}, {"c": 5, "n": 14, "q": "Which TCP port does BGP use?", "o": ["25", "110", "143", "179"], "a": 3, "aq": "أي منفذ TCP يستخدمه BGP؟", "ao": ["25", "110", "143", "179"], "k": "BGP = 179", "e": "باب BGP رقمه 179."}, {"c": 6, "n": 1, "q": "Which cast type sends data to all devices in a network?", "o": ["Anycast", "Unicast", "Broadcast", "Multicast"], "a": 2, "aq": "أي نوع إرسال يرسل البيانات لكل الأجهزة في الشبكة؟", "ao": ["Anycast (لأي واحد)", "Unicast (أحادي)", "Broadcast (بث عام)", "Multicast (بث متعدد)"], "k": "all = Broadcast", "e": "ميكرفون يسمعه الكل."}, {"c": 6, "n": 2, "q": "Which protocol helps prevent loops in broadcast routing?", "o": ["POP3", "STP", "FTP", "SMTP"], "a": 1, "aq": "أي بروتوكول يساعد على منع الحلقات في توجيه البث؟", "ao": ["بروتوكول POP3", "بروتوكول STP", "بروتوكول FTP", "بروتوكول SMTP"], "k": "loops = STP", "e": "يسد الطرق الزايدة حتى ما تدور الرسالة."}, {"c": 6, "n": 3, "q": "Which cast type sends data to one receiver?", "o": ["Broadcast", "Unicast", "Anycast", "Multicast"], "a": 1, "aq": "أي نوع إرسال يرسل البيانات لمستقبِل واحد؟", "ao": ["Broadcast", "Unicast", "Anycast", "Multicast"], "k": "Uni = واحد", "e": "رسالة خاصة لشخص واحد."}, {"c": 6, "n": 4, "q": "Which cast type sends data to a selected group?", "o": ["Multicast", "Unicast", "Broadcast", "Anycast"], "a": 0, "aq": "أي نوع إرسال يرسل البيانات لمجموعة مختارة؟", "ao": ["Multicast", "Unicast", "Broadcast", "Anycast"], "k": "selected group = Multicast", "e": "كروب: بس المشتركين يستلمون."}, {"c": 6, "n": 5, "q": "Which cast type sends data to the nearest or best receiver?", "o": ["Anycast", "Unicast", "Multicast", "Broadcast"], "a": 0, "aq": "أي نوع إرسال يرسل البيانات لأقرب أو أفضل مستقبِل؟", "ao": ["Anycast", "Unicast", "Multicast", "Broadcast"], "k": "nearest = Anycast", "e": "تروح لأقرب فرن."}, {"c": 6, "n": 6, "q": "What does multicast help save?", "o": ["Passwords", "Email accounts", "IP address bits", "Bandwidth"], "a": 3, "aq": "ماذا يساعد البث المتعدد على توفيره؟", "ao": ["كلمات السر", "حسابات البريد", "بتات عنوان IP", "سعة الحزمة (Bandwidth)"], "k": "Multicast يوفر Bandwidth", "e": "يدز نسخة وحدة بدل ألف نسخة."}, {"c": 6, "n": 7, "q": "A router copies multicast traffic at which points?", "o": ["Branching points", "Only the sender", "No points", "Every device"], "a": 0, "aq": "في أي نقاط ينسخ الموجّه حركة البث المتعدد؟", "ao": ["نقاط التفرع", "المرسل فقط", "لا توجد نقاط", "كل جهاز"], "k": "copy عند Branching", "e": "ينسخ بس من ينقسم الطريق."}, {"c": 6, "n": 8, "q": "Which protocol manages IPv4 multicast group membership?", "o": ["IGMP", "FTP", "SMTP", "SSH"], "a": 0, "aq": "أي بروتوكول يدير عضوية مجموعات البث المتعدد في IPv4؟", "ao": ["بروتوكول IGMP", "بروتوكول FTP", "بروتوكول SMTP", "بروتوكول SSH"], "k": "group = IGMP (G=Group)", "e": "مسؤول الكروب: يعرف منو دخل ومنو طلع."}, {"c": 6, "n": 9, "q": "Which IGMP message is sent by a host to join a group?", "o": ["Membership Query", "Leave Group", "DHCP Offer", "Membership Report"], "a": 3, "aq": "أي رسالة IGMP يرسلها المضيف للانضمام إلى مجموعة؟", "ao": ["استعلام العضوية", "مغادرة المجموعة", "رسالة DHCP Offer", "تقرير العضوية"], "k": "join = Membership Report", "e": "الجهاز يگول: سجلوني وياكم."}, {"c": 7, "n": 1, "q": "How many bits are in an IPv4 address?", "o": ["64", "16", "32", "128"], "a": 2, "aq": "كم بتاً في عنوان IPv4؟", "ao": ["64", "16", "32", "128"], "k": "IPv4 = 32", "e": "العنوان القديم طوله 32 خانة."}, {"c": 7, "n": 2, "q": "How many bits are in an IPv6 address?", "o": ["128", "64", "16", "32"], "a": 0, "aq": "كم بتاً في عنوان IPv6؟", "ao": ["128", "64", "16", "32"], "k": "IPv6 = 128", "e": "العنوان الجديد أطول بهواي: 128 خانة."}, {"c": 7, "n": 3, "q": "Why was IPv6 introduced?", "o": ["To manage files", "To send emails", "To replace TCP", "To solve IPv4 address shortage"], "a": 3, "aq": "لماذا تم تقديم IPv6؟", "ao": ["لإدارة الملفات", "لإرسال البريد", "ليحل محل TCP", "لحل مشكلة نقص عناوين IPv4"], "k": "IPv6 = address shortage", "e": "العناوين القديمة خلصت فسووا أرقام أكثر."}, {"c": 7, "n": 4, "q": "In IPv6, what replaces broadcast?", "o": ["SMTP", "FTP", "Telnet", "Multicast"], "a": 3, "aq": "في IPv6، ما الذي يحل محل البث العام (broadcast)؟", "ao": ["بروتوكول SMTP", "بروتوكول FTP", "بروتوكول Telnet", "البث المتعدد (Multicast)"], "k": "IPv6: Broadcast ← Multicast", "e": "بدل ما تصيح على الكل، تنادي الكروب المطلوب."}, {"c": 7, "n": 5, "q": "What is the main purpose of IPsec?", "o": ["Transfer files", "Send email", "Assign IP addresses", "Protect IP communications"], "a": 3, "aq": "ما الغرض الرئيسي من IPsec؟", "ao": ["نقل الملفات", "إرسال البريد", "تعيين عناوين IP", "حماية اتصالات IP"], "k": "sec = security", "e": "درع يحمي كل رزمة IP."}, {"c": 7, "n": 6, "q": "At which layer does IPsec operate?", "o": ["Network", "Physical", "Application", "Session"], "a": 0, "aq": "في أي طبقة يعمل IPsec؟", "ao": ["طبقة الشبكة", "الطبقة الفيزيائية", "طبقة التطبيقات", "طبقة الجلسة"], "k": "IPsec = Network layer", "e": "يحمي الطرد بنفس طبقة عنوان IP."}, {"c": 7, "n": 7, "q": "Which protocol is used for network diagnostics and error reporting?", "o": ["DHCP", "ICMP", "SMTP", "FTP"], "a": 1, "aq": "أي بروتوكول يُستخدم لتشخيص الشبكة والإبلاغ عن الأخطاء؟", "ao": ["بروتوكول DHCP", "بروتوكول ICMP", "بروتوكول SMTP", "بروتوكول FTP"], "k": "errors / diagnostics = ICMP", "e": "هو اللي يگلك: ما وصلت، وهذا السبب (مثل ping)."}];
+const L="ABCD",OC=["#38bdf8","#c084fc","#fbbf24","#f472b6"],TH=["#38bdf8","#34d399","#818cf8","#c084fc","#fbbf24","#fb7185","#2dd4bf","#60a5fa"];
+const CHN=["النماذج الطبقية","طبقة التطبيقات","طبقة النقل","التوجيه وخوارزمياته","بروتوكولات التوجيه","البث العام والمتعدد","IP وملحقاته"];
+const CHIC=["🧱","🌐","🚚","🧭","🛣️","📡","🛡️"];
+const HY=new Set("1.4 1.7 1.8 1.10 1.11 1.15 1.17 1.18 2.5 2.11 2.15 2.18 2.19 2.21 2.23 2.24 2.25 2.26 2.30 2.31 2.37 3.3 3.5 3.6 3.7 3.10 3.12 3.14 3.19 3.20 4.3 4.8 4.10 4.12 4.14 4.16 4.18 4.19 4.20 5.1 5.2 5.4 5.8 5.11 5.13 5.14 6.4 6.8 6.9 7.1 7.2 7.4 7.6".split(" "));
+const KEY="sattar-netproto-study-v1";
+let S={view:"study",ch:"1",mode:"practice",ans:{},exam:{},sub:false,saved:{},seen:{},last:null,ar:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),id=q=>q.c+"."+q.n;
+let order=[...Q],only=null,term="",pick=null;
+const A=()=>S.mode=="exam"?S.exam:S.ans;
+const shown=()=>S.mode=="practice"||S.sub;
+const inCh=q=>S.ch=="all"||(S.ch=="hy"?HY.has(id(q)):q.c==S.ch);
+function list(){
+ const a=A();
+ return order.filter(q=>(pick?pick.includes(id(q)):inCh(q))&&
+  (only!="wrong"||(a[id(q)]!==undefined&&a[id(q)]!=q.a))&&(only!="saved"||S.saved[id(q)])&&
+  (!term||[q.q,q.aq,...q.o,...q.ao,q.k,q.e].join(" ").toLowerCase().includes(term)));
+}
+function chips(){
+ const items=[["all","✨ الكل"],...CHN.map((n,i)=>[String(i+1),`<span class="chip-icon">${CHIC[i]}</span>${i+1}. ${n}`])];
+ if(S.view=="quiz")items.push(["hy",`⭐ المرشحة (${HY.size})`]);
+ $("#chips").innerHTML=items.map(([k,t])=>`<button data-ch="${k}" class="${S.ch==k&&!pick?"on":""}">${t}</button>`).join("");
+}
+function qcard(q,i){
+ const k=id(q),ch=A()[k],fb=shown()&&(ch!==undefined||S.mode=="exam"),lock=(S.mode=="practice"&&ch!==undefined)||(S.mode=="exam"&&S.sub);
+ const opts=q.o.map((t,j)=>{const cl=fb?(j==q.a?"ok":j==ch?"no":"dim"):j===ch?"sel":"";
+  return `<button class="opt ${cl}" style="--o:${OC[j]}" data-q="${k}" data-j="${j}" ${lock?"disabled":""}><span class="en"><s>${L[j]}</s>${t}${fb&&j==q.a?" <span class=\"opt-badge\">🎯 صحيح</span>":fb&&j==ch?" <span class=\"opt-badge\">🚨 اختيارك</span>":""}</span><span class="ar">${q.ao[j]}</span></button>`}).join("");
+ const msg=!fb?"":ch==q.a?`<p style="color:#34d399;font-weight:800;margin-top:10px">✅ ${["عاشت إيدك! 👏","صح 100٪ 🌟","بطل! استمر 💪","ممتاز 🎯"][q.n%4]}</p>`:`<p style="color:#fb7185;font-weight:800;margin-top:10px">❌ ${ch===undefined?"ما جاوبت":"خطأ"} · الصحيح: <bdi>${L[q.a]}. ${q.o[q.a]}</bdi></p>`;
+ const help=S.mode=="exam"&&!S.sub?"":`<div class="row" style="margin-top:10px"><button data-hint>💡 شفرة الحل / شرح مبسط</button><button data-draw="${k}">🖼️ شوف الرسمة</button></div><div class="hint hide">🔑 <b><bdi>${q.k}</bdi></b><br>👶 ${q.e}</div>`;
+ return `<article class="card ${fb&&ch!==undefined?(ch==q.a?"good":"bad"):""}" id="q${k}" style="--k:${TH[i%8]};animation-delay:${Math.min(i,6)*.04}s">
+ <div class="head"><span class="tag">سؤال ${i+1}</span><span class="q-svg-pill"><span>${CHIC[q.c-1]||"📘"}</span><bdi>Ch ${q.c} · Q${q.n}</bdi></span><button data-save="${k}" title="حفظ">${S.saved[k]?"★":"☆"}</button></div>
+ <h3 class="en">${q.q}</h3><div class="arq">${q.aq}</div>${opts}${msg}${help}</article>`;
+}
+function lcard(l,i){
+ const [c,n,title,draw,pts,hook,qs,careful]=l,x=LESSONS.indexOf(l);
+ return `<article class="card" id="l${x}" style="--k:${TH[x%8]}">
+ <div class="head"><span class="tag">${n}</span><h3 style="flex:1">${title}</h3><span>${S.seen[x]?"✅":""}</span></div>
+ <div class="draw">${draw}</div>
+ <div class="draw-tools"><button data-step="${x}">▶ خطوة بخطوة</button><button data-spd="0.5" data-lx="${x}">🐢 بطيء</button><button data-spd="1" data-lx="${x}" class="on">⚡ عادي</button><button data-spd="0" data-lx="${x}">⏸ إيقاف</button><button data-zoom="${x}">🔍 كبّر الرسمة</button></div><div class="svg-inspector" id="insp${x}">👆 اضغط على أي شكل أو عقدة داخل الرسمة لعرض رمزها ودلالتها البصرية</div>
+ ${pts.map(([en,ar])=>`<div class="pt"><div class="en">${en}</div><div>${ar}</div></div>`).join("")}
+ <div class="hook">🧠 احفظها: ${hook}</div>
+ ${careful?`<div class="careful">⚠️ ${careful}</div>`:""}
+ <div class="row" style="margin-top:10px"><button data-got="${x}">${S.seen[x]?"✅ فهمتها":"☐ علّمها مفهومة"}</button>${qs?`<button data-test="${x}">📝 اختبرني بيها (${qs.split(" ").length})</button>`:""}</div></article>`;
+}
+function stats(){
+ if(S.view=="study"){return}
+ const a=A(),s=list(),d=s.filter(q=>a[id(q)]!==undefined),r=d.filter(q=>a[id(q)]==q.a).length;
+ $("#stat").textContent=shown()?`المحلولة ${d.length}/${s.length} · ✅ ${r} · ❌ ${d.length-r} · ${d.length?Math.round(r/d.length*100):0}%`:`المحلولة ${d.length}/${s.length} · التصحيح بعد التسليم`;
+ $("#fill").style.width=(s.length?d.length/s.length*100:0)+"%";
+ const w=Q.filter(q=>a[id(q)]!==undefined&&a[id(q)]!=q.a).length;
+ $("#wrongBtn").textContent=`⚠️ الأخطاء (${shown()?w:0})`;$("#wrongBtn").classList.toggle("on",only=="wrong");
+ $("#savedBtn").textContent=`★ المحفوظة (${Object.keys(S.saved).length})`;$("#savedBtn").classList.toggle("on",only=="saved");
+}
+function render(){
+ chips();
+ document.body.classList.toggle("noar",!S.ar);
+ $("#trBtn").textContent=S.ar?"🌐 الترجمة: مفعّلة":"🌐 الترجمة: مخفية";
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view==S.view));
+ document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode==S.mode));
+ $("#quizBar").classList.toggle("hide",S.view!="quiz");
+ $("#result").classList.add("hide");
+ const study=S.view=="study",res=$("#resume");
+ res.classList.toggle("hide",!study);
+ if(study){
+  const n=Object.keys(S.seen).length,last=S.last!==null&&LESSONS[S.last];
+  res.innerHTML=`<b>تقدمك بالدراسة: ${n} / ${LESSONS.length} موضوع</b><div class="track"><i style="width:${n/LESSONS.length*100}%"></i></div>${last?`<button id="cont" style="margin-top:8px">⏩ كمّل من: ${last[2]}</button>`:""}`;
+  $("#main").innerHTML=LESSONS.filter(l=>S.ch=="all"||S.ch=="hy"||l[0]==S.ch).map(lcard).join("");
+ }else{
+  const s=list(),head=S.mode=="exam"&&!S.sub?`<button class="on" data-submit style="width:100%;padding:13px;margin-bottom:14px">📤 تسليم الإجابات وعرض النتيجة</button>`:"";
+  $("#main").innerHTML=s.length?(pick?`<button data-unpick style="margin-bottom:10px">✕ رجوع لكل الأسئلة</button>`:"")+s.map(qcard).join("")+head:`<div class="glass center">ماكو أسئلة مطابقة.<br><button data-clear>عرض الكل</button></div>`;
+  stats();
+ }
+}
+function result(){
+ const a=A(),s=list(),r=s.filter(q=>a[id(q)]==q.a).length,w=s.filter(q=>a[id(q)]!==undefined&&a[id(q)]!=q.a),left=s.filter(q=>a[id(q)]===undefined).length,p=s.length?Math.round(r/s.length*100):0;
+ const g=p>=90?"امتياز 🏆":p>=80?"جيد جداً 🌟":p>=70?"جيد 👍":p>=50?"مقبول، راجع أخطاءك 📘":"تحتاج مراجعة، ارجع لقسم الرسومات 💪";
+ const box_=$("#result");
+ box_.innerHTML=`<div class="center"><h2 class="grad">${p}%</h2><b>${r} من ${s.length} · ${g}</b>${left?`<div class="mut">بقي ${left} بدون حل</div>`:""}</div>${w.length?`<p style="margin-top:8px"><b>أخطاؤك (${w.length}):</b></p>${w.map(q=>`<div class="pt" style="--k:#fb7185"><div class="en">${q.q}</div><div style="color:#34d399"><bdi>${L[q.a]}. ${q.o[q.a]}</bdi></div><button data-draw="${id(q)}">🖼️ راجع الرسمة</button></div>`).join("")}`:""}`;
+ box_.classList.remove("hide");box_.scrollIntoView({behavior:"smooth"});
+}
+function copy(text,btn){
+ const old=btn.textContent,done=ok=>{btn.textContent=ok?"✔ تم النسخ":"تعذر النسخ";setTimeout(()=>btn.textContent=old,1500)};
+ const fb=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();done(ok)};
+ navigator.clipboard?navigator.clipboard.writeText(text).then(()=>done(true),fb):fb();
+}
+const go=el=>el&&el.scrollIntoView({behavior:"smooth",block:"start"});
+function mark(x){S.last=x;save()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.view){S.view=d.view;if(S.view=="study"&&S.ch=="hy")S.ch="all";pick=null;save();render()}
+ else if(d.ch){S.ch=d.ch;pick=null;only=null;save();render()}
+ else if(d.mode){S.mode=d.mode;if(S.mode=="exam"){S.exam={};S.sub=false}only=null;save();render()}
+ else if(d.j!==undefined){
+  A()[d.q]=+d.j;save();const s=[...document.querySelectorAll("#main .card")],el=document.getElementById("q"+d.q),i=s.indexOf(el);
+  const qObj=Q.find(q=>id(q)==d.q);
+  el.outerHTML=qcard(qObj,i);const newEl=document.getElementById("q"+d.q);newEl.style.animation="none";
+  if(S.mode=="practice"){if(+d.j===qObj.a){streak++;beep('ok');burstConfetti(newEl)}else{streak=0;beep('no')}updateStreakUI()}
+  stats();
+ }
+ else if(b.hasAttribute("data-hint"))b.parentNode.nextElementSibling.classList.toggle("hide");
+ else if(d.save){S.saved[d.save]?delete S.saved[d.save]:S.saved[d.save]=1;b.textContent=S.saved[d.save]?"★":"☆";save();stats()}
+ else if(d.step!==undefined){
+  const st=[...document.querySelectorAll(`#l${d.step} .st`)];
+  if(!st.length){b.textContent="هاي الرسمة تنشاف مرة وحدة 👀";return}
+  let n=b.n===undefined||b.n>=st.length?1:b.n+1;b.n=n;
+  st.forEach((g,i)=>g.classList.toggle("off",i>=n));
+  b.textContent=n<st.length?`التالي ◀ (${n}/${st.length})`:"↺ من البداية";mark(+d.step);
+ }
+ else if(d.got!==undefined){S.seen[d.got]?delete S.seen[d.got]:S.seen[d.got]=1;mark(+d.got);const y=scrollY;render();scrollTo(0,y)}
+ else if(d.test!==undefined){mark(+d.test);pick=LESSONS[d.test][6].split(" ");S.view="quiz";S.mode="practice";only=null;term="";$("#search").value="";render();go($("#main"))}
+ else if(d.draw){const x=LESSONS.findIndex(l=>l[6].split(" ").includes(d.draw));if(x<0)return;S.view="study";S.ch=String(LESSONS[x][0]);pick=null;mark(x);render();go($("#l"+x))}
+ else if(b.id=="cont"){const x=S.last;S.ch=String(LESSONS[x][0]);render();go($("#l"+x))}
+ else if(d.copy)copy(d.copy,b);
+ else if(b.id=="cw")copy("⚠️ "+$("#wt").textContent,b);
+ else if(b.id=="trBtn"){S.ar=!S.ar;save();document.body.classList.toggle("noar",!S.ar);b.textContent=S.ar?"🌐 الترجمة: مفعّلة":"🌐 الترجمة: مخفية"}
+ else if(b.id=="bgBtn"){run=!run;b.textContent=run?"⏸ إيقاف الخلفية":"▶ تشغيل الخلفية";if(run)draw();document.querySelectorAll("#main svg").forEach(s=>run?s.unpauseAnimations():s.pauseAnimations())}
+ else if(b.id=="up")scrollTo({top:0,behavior:"smooth"});
+ else if(b.id=="shuf"){for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}render()}
+ else if(b.id=="wrongBtn"){if(!shown())return;only=only=="wrong"?null:"wrong";render()}
+ else if(b.id=="savedBtn"){only=only=="saved"?null:"saved";render()}
+ else if(b.id=="reset"){if(confirm("تمسح إجابات الأسئلة المعروضة؟")){list().forEach(q=>delete A()[id(q)]);S.sub=false;only=null;order=[...Q];save();render()}}
+ else if(b.id=="show"){if(!shown()){S.sub=true;save();render()}result()}
+ else if(b.hasAttribute("data-submit")){S.sub=true;save();render();result()}
+ else if(b.hasAttribute("data-unpick")){pick=null;render()}
+ else if(b.hasAttribute("data-clear")){pick=null;only=null;term="";$("#search").value="";S.ch="all";render()}
+});
+$("#search").addEventListener("input",e=>{term=e.target.value.trim().toLowerCase();render()});
+/* animated network background */
+const cv=$("#net"),cx=cv.getContext("2d"),TAGS=["TCP","UDP","DNS","OSPF","BGP","IPv6","ICMP","HTTP"];
+let run=!matchMedia("(prefers-reduced-motion:reduce)").matches,N=[],raf;
+function size(){cv.width=innerWidth;cv.height=innerHeight;N=Array.from({length:Math.min(30,Math.max(13,innerWidth*innerHeight/36000|0))},(_,i)=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,t:Math.random()}));frame()}
+function frame(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ N.forEach((a,i)=>{
+  a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>cv.width)a.vx*=-1;if(a.y<0||a.y>cv.height)a.vy*=-1;
+  for(let j=i+1;j<N.length;j++){const b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<190){cx.strokeStyle=`rgba(56,189,248,${(1-d/190)*.28})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();
+   if((i+j)%11==0){const p=(a.t+performance.now()/2600)%1;cx.fillStyle="#34d399";cx.fillRect(a.x+(b.x-a.x)*p-2,a.y+(b.y-a.y)*p-2,4,4)}}}
+  cx.fillStyle="rgba(125,211,252,.6)";cx.beginPath();cx.arc(a.x,a.y,i%3?2.5:5,0,7);cx.fill();
+  if(i%4==0){cx.font="9px monospace";cx.fillStyle="rgba(186,230,253,.45)";cx.fillText(TAGS[i/4%TAGS.length],a.x+8,a.y+3)}
+ });
+}
+function draw(){cancelAnimationFrame(raf);const loop=()=>{if(!run)return;frame();raf=requestAnimationFrame(loop)};loop()}
+addEventListener("scroll",()=>$("#up").style.display=scrollY>700?"block":"none");
+addEventListener("resize",()=>{if(cv.width!=innerWidth)size()});
+
+/* === SATTAR PRO: Sound FX, Confetti, Streak & Shortcuts === */
+let sndOn = true, streak = 0, ac = null;
+function beep(type){
+  if(!sndOn) return;
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    if(type === 'ok'){
+      o.type = 'sine';
+      o.frequency.setValueAtTime(523, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(784, ac.currentTime + 0.12);
+      g.gain.setValueAtTime(0.08, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.22);
+      o.start(); o.stop(ac.currentTime + 0.23);
+    } else {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(220, ac.currentTime);
+      o.frequency.linearRampToValueAtTime(150, ac.currentTime + 0.16);
+      g.gain.setValueAtTime(0.05, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.2);
+      o.start(); o.stop(ac.currentTime + 0.21);
+    }
+  }catch(e){}
+}
+function burstConfetti(el){
+  const r = el ? el.getBoundingClientRect() : {left: innerWidth/2, top: innerHeight/2, width:0, height:0};
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const cols = ['#34d399','#22d3ee','#fbbf24','#a78bfa','#f472b6'];
+  for(let i=0;i<14;i++){
+    const d = document.createElement('div');
+    d.className = 'confetti-piece';
+    const ang = Math.random()*Math.PI*2, dist = 45 + Math.random()*95;
+    d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    d.style.background = cols[i%cols.length];
+    d.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+    d.style.setProperty('--dy', (Math.sin(ang)*dist + 35) + 'px');
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 1150);
+  }
+}
+function updateStreakUI(){
+  const p = document.getElementById('streakPill');
+  if(p) p.textContent = `🔥 السلسلة: ${streak}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'sndBtn'){
+    sndOn = !sndOn;
+    b.textContent = sndOn ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
+  }
+  if(b.id === 'quickStudyBtn'){
+    S.view = 'study'; pick = null; save(); render(); go($('#main'));
+  }
+});
+document.addEventListener('keydown', e => {
+  if(S.view !== 'quiz' || e.target.tagName === 'INPUT') return;
+  const map = {a:0,b:1,c:2,d:3};
+  const j = map[e.key.toLowerCase()];
+  if(j === undefined) return;
+  const firstUnanswered = [...document.querySelectorAll('#main .card')].find(c => c.querySelector('.opt:not(:disabled)'));
+  if(firstUnanswered){
+    const btn = firstUnanswered.querySelectorAll('.opt')[j];
+    if(btn && !btn.disabled) btn.click();
+  }
+});
+
+
+/* === SATTAR v3: Legend, Packet Speed, Interactive SVG Inspector & Zoom === */
+const LEG_INFO = {
+  lock: "🔒 <b>تشفير / أمان:</b> يرمز لحماية الاتصال أو التحقق من الهوية (مثل HTTPS و TLS و SSH و IPsec).",
+  unlock: "🔓 <b>نص مكشوف:</b> يرمز لغياب التشفير أو إمكانية قراءة الرسالة أثناء المرور (مثل HTTP و Telnet).",
+  speed: "⚡ <b>سرعة / فورية:</b> يرمز للأولوية للسرعة أو التدريب الفوري أو قلة التأخير.",
+  goal: "🎯 <b>وجهة / مطابقة:</b> يرمز للخيار الصحيح أو العقدة الهدف أو الوصول المطلوب.",
+  alert: "🚨 <b>تنبيه / تعارض:</b> يرمز لملاحظة مهمة، أو خطأ/ضياع حزم، أو نقطة يختلف فيها نص الملزمة مع المراجع.",
+  hook: "🧠 <b>شفرة حفظ:</b> رابط ذهني سريع يربط المصطلح بفكرته الأساسية بدون حفظ حروف عشوائية.",
+  net: "📡 <b>بث / مسار:</b> يرمز لحركة الإشارات، التفرع، أو انتقال الرزم بين العقد والشبكات."
+};
+function setSvgRate(card, rate){
+  if(!card) return;
+  card.querySelectorAll("svg animateMotion, svg animate").forEach(a=>{
+    const base = parseFloat(a.dataset.baseDur || a.getAttribute("dur") || "1.8");
+    a.dataset.baseDur = String(base);
+    if(rate === 0){
+      a.setAttribute("dur", "999999s");
+    } else {
+      a.setAttribute("dur", (base / rate).toFixed(2) + "s");
+    }
+  });
+  card.querySelectorAll("[data-spd]").forEach(btn=>{
+    btn.classList.toggle("on", parseFloat(btn.dataset.spd) === rate);
+  });
+}
+document.addEventListener("click", e=>{
+  const leg = e.target.closest("[data-leg]");
+  if(leg){
+    const key = leg.dataset.leg;
+    const tip = document.getElementById("legendTip");
+    const wasActive = leg.classList.contains("active");
+    document.querySelectorAll(".legend-item").forEach(x=>x.classList.remove("active"));
+    if(wasActive){
+      tip.classList.add("hide");
+    } else {
+      leg.classList.add("active");
+      tip.innerHTML = LEG_INFO[key] || "";
+      tip.classList.remove("hide");
+    }
+    return;
+  }
+  const spdBtn = e.target.closest("[data-spd]");
+  if(spdBtn){
+    const card = document.getElementById("l" + spdBtn.dataset.lx);
+    setSvgRate(card, parseFloat(spdBtn.dataset.spd));
+    return;
+  }
+  const zoomBtn = e.target.closest("[data-zoom]");
+  if(zoomBtn){
+    const idx = +zoomBtn.dataset.zoom;
+    const card = document.getElementById("l" + idx);
+    const draw = card && card.querySelector(".draw");
+    if(!draw) return;
+    document.getElementById("zoomTitle").textContent = "🔍 " + (LESSONS[idx]?.[2] || "تكبير الرسمة");
+    document.getElementById("zoomBody").innerHTML = draw.innerHTML;
+    document.getElementById("zoomModal").classList.remove("hide");
+    return;
+  }
+  if(e.target.id === "zoomClose" || e.target.id === "zoomModal"){
+    document.getElementById("zoomModal").classList.add("hide");
+    return;
+  }
+  const shape = e.target.closest(".draw svg rect, .draw svg circle, .draw svg ellipse, .draw svg polygon");
+  if(shape){
+    const card = shape.closest("article.card");
+    if(!card) return;
+    const insp = card.querySelector(".svg-inspector");
+    const g = shape.closest("g");
+    const texts = [...(g ? g.querySelectorAll("text") : card.querySelectorAll("text"))]
+      .map(t => t.textContent.trim()).filter(Boolean);
+    const label = texts.slice(0, 3).join(" · ") || "عنصر مخطط شبكي";
+    if(insp){
+      insp.innerHTML = "📌 <b>الرمز المحدد:</b> " + label + " <span class=\"mut\">(اضغط «🔍 كبّر الرسمة» للتفصيل)</span>";
+    }
+  }
+});
+
+size();render();draw();
+if(!run){$("#bgBtn").textContent="▶ تشغيل الخلفية";document.querySelectorAll("#main svg").forEach(s=>s.pauseAnimations())}
+</script>
+<div class="zoom-backdrop hide" id="zoomModal" role="dialog" aria-modal="true">
+  <div class="zoom-box">
+    <div class="zoom-top">
+      <b id="zoomTitle">تكبير الرسمة</b>
+      <button id="zoomClose">✕ إغلاق</button>
+    </div>
+    <div id="zoomBody"></div>
+  </div>
+</div>
+
+</body>
+</html>
